@@ -1,0 +1,26 @@
+{
+  "name": "Goiztiarrak MLT",
+  "short_name": "Goiztiarrak",
+  "description": "Calendario de carreras por montaña, avisos del club y licencias 2027 de Goiztiarrak Mendi Lasterkari Taldea.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#141517",
+  "theme_color": "#EA580C",
+  "lang": "es",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

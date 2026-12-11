@@ -1,0 +1,1743 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Goiztiarrak MLT · Mendi Lasterkari Taldea</title>
+  <meta name="description" content="Aplicación del club Goiztiarrak Mendi Lasterkari Taldea: calendario oficial de carreras por montaña, avisos internos y calculadora de licencias 2027." />
+
+  <!-- PWA Metadata -->
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#EA580C" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Goiztiarrak" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="icon" type="image/png" href="./icons/icon-192.png" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #F6F7F9;
+      --card: #FFFFFF;
+      --border: #E2E6EC;
+      --foreground: #141517;
+      --muted-foreground: #5C6470;
+      --placeholder: #8A93A2;
+    }
+    html.dark {
+      --background: #0F1115;
+      --card: #171A21;
+      --border: #272C36;
+      --foreground: #F3F5F8;
+      --muted-foreground: #9AA3B2;
+      --placeholder: #6B7280;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--background);
+      color: var(--foreground);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .dawn-hero {
+      background: linear-gradient(155deg, #EA580C 0%, #F97316 50%, #F59E0B 100%);
+    }
+    .brand-btn {
+      background-color: #EA580C;
+      color: #FFFFFF;
+    }
+    .brand-btn:hover { background-color: #C2410C; }
+    .tab-active {
+      background-color: #EA580C;
+      color: #FFFFFF;
+    }
+    .modal-backdrop {
+      background-color: rgba(15, 23, 42, 0.64);
+      backdrop-filter: blur(4px);
+    }
+    .cal-day-active {
+      box-shadow: inset 0 0 0 2px #EA580C;
+    }
+    .bottom-nav {
+      padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+    }
+    .fade-in { animation: fadeIn 160ms ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="antialiased m-0 p-0">
+  <div id="app" class="min-w-0 max-w-5xl mx-auto pb-24 sm:pb-12">
+
+    <!-- STICKY TOP APP BAR -->
+    <header class="sticky top-0 z-30 bg-[var(--card)] border-b border-[var(--border)] px-3 sm:px-6 py-2.5">
+      <div class="flex items-center justify-between gap-2 min-w-0">
+        <!-- Official Simple Emblem Lockup (inline SVG, never breaks) -->
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-10 h-10 rounded-xl dawn-hero shrink-0 shadow-sm border border-black/10 overflow-hidden flex items-center justify-center">
+            <svg viewBox="0 0 64 64" class="w-full h-full" aria-hidden="true">
+              <circle cx="25" cy="18" r="7.2" fill="#FDE047"/>
+              <polygon points="8,29 21,14 31.5,24 42,12.5 56,29" fill="#141517" opacity="0.16"/>
+              <path d="M8 29 L21 14 L31.5 24 L42 12.5 L56 29" fill="none" stroke="#141517" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
+              <g fill="#141517">
+                <circle cx="21.5" cy="33.5" r="2.2"/><path d="M20.4 36.4 L18 43.3 L20.2 44.3 L22.5 39.8 L24.6 44.3 L26.5 43.3 L23.5 36.4 Z"/>
+                <circle cx="32" cy="32.2" r="2.4"/><path d="M30.9 35.3 L28.4 42.6 L30.6 43.6 L33 38.9 L35.2 43.6 L37.3 42.6 L34.2 35.3 Z"/>
+                <circle cx="42.5" cy="33.5" r="2.2"/><path d="M41.4 36.4 L39 43.3 L41.2 44.3 L43.5 39.8 L45.6 44.3 L47.5 43.3 L44.5 36.4 Z"/>
+              </g>
+              <path d="M0 49.5 Q16 46.5 32 49.5 T64 49.5 L64 64 L0 64 Z" fill="#141517"/>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-sm sm:text-base font-extrabold tracking-tight leading-tight truncate">GOIZTIARRAK MLT</h1>
+            <p class="text-xs text-[var(--muted-foreground)] truncate" data-i18n="clubSubtitle">Mendi Lasterkari Taldea</p>
+          </div>
+        </div>
+
+        <!-- Controls: EU/ES + Theme + Socio/Junta -->
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <button id="btn-install-pwa" onclick="triggerInstall()" class="hidden px-2.5 py-1.5 rounded-lg brand-btn text-xs font-bold shadow-sm">
+            📲 <span class="hidden sm:inline" data-i18n="btnInstall">Instalar</span>
+          </button>
+
+          <div class="inline-flex items-center rounded-lg border border-[var(--border)] bg-[var(--background)] p-0.5 text-xs font-semibold" role="group" aria-label="Idioma / Hizkuntza">
+            <button id="lang-eu" onclick="setLang('eu')" class="px-2 py-1 rounded-md transition">EU</button>
+            <button id="lang-es" onclick="setLang('es')" class="px-2 py-1 rounded-md transition">ES</button>
+          </div>
+
+          <button id="theme-toggle" onclick="toggleTheme()" title="Cambiar tema" class="w-8 h-8 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--card)] text-xs flex items-center justify-center transition">
+            🌙
+          </button>
+
+          <button id="role-toggle" onclick="toggleAdmin()" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--card)] text-xs font-semibold transition">
+            <span id="role-dot" class="w-2 h-2 rounded-full bg-[#00994C]"></span>
+            <span id="role-label">Socio</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- SIMPLE FRIENDLY ILLUSTRATED PORTADA -->
+    <section class="relative dawn-hero text-white overflow-hidden px-4 sm:px-6 pt-6 pb-16 sm:pb-20 text-center">
+      <!-- Cheerful minimalist sky clouds & sun -->
+      <svg viewBox="0 0 800 180" preserveAspectRatio="xMidYMax slice" class="absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true">
+        <circle cx="645" cy="54" r="34" fill="#FDE047" opacity="0.95"/>
+        <circle cx="645" cy="54" r="48" fill="#FEF08A" opacity="0.22"/>
+        <!-- Soft simple clouds -->
+        <g fill="#FFFFFF" opacity="0.26">
+          <rect x="75" y="34" width="74" height="22" rx="11"/>
+          <circle cx="102" cy="34" r="15"/>
+          <circle cx="126" cy="37" r="12"/>
+          <rect x="520" y="26" width="60" height="18" rx="9"/>
+          <circle cx="545" cy="26" r="12"/>
+        </g>
+        <!-- Simple rounded mountain peaks (back layer) -->
+        <path d="M0,180 L0,132 Q115,82 230,128 Q350,74 475,126 Q615,72 745,122 L800,110 L800,180 Z" fill="#141517" opacity="0.25"/>
+        <!-- Front gentle dark hill -->
+        <path d="M0,180 L0,144 Q180,118 390,142 Q610,164 800,132 L800,180 Z" fill="#141517"/>
+        <!-- Cute minimalist pine trees on left & right -->
+        <g fill="#141517">
+          <polygon points="62,140 72,116 82,140"/>
+          <polygon points="84,142 92,123 100,142"/>
+          <polygon points="712,138 722,112 732,138"/>
+          <polygon points="736,136 744,118 752,136"/>
+        </g>
+      </svg>
+
+      <div class="relative z-10 flex flex-col items-center gap-2 max-w-lg mx-auto">
+        <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl dawn-hero shadow-md border-2 border-white/80 overflow-hidden flex items-center justify-center">
+          <svg viewBox="0 0 64 64" class="w-full h-full" aria-hidden="true">
+            <circle cx="25" cy="18" r="7.2" fill="#FDE047"/>
+            <polygon points="8,29 21,14 31.5,24 42,12.5 56,29" fill="#141517" opacity="0.16"/>
+            <path d="M8 29 L21 14 L31.5 24 L42 12.5 L56 29" fill="none" stroke="#141517" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
+            <g fill="#141517">
+              <circle cx="21.5" cy="33.5" r="2.2"/><path d="M20.4 36.4 L18 43.3 L20.2 44.3 L22.5 39.8 L24.6 44.3 L26.5 43.3 L23.5 36.4 Z"/>
+              <circle cx="32" cy="32.2" r="2.4"/><path d="M30.9 35.3 L28.4 42.6 L30.6 43.6 L33 38.9 L35.2 43.6 L37.3 42.6 L34.2 35.3 Z"/>
+              <circle cx="42.5" cy="33.5" r="2.2"/><path d="M41.4 36.4 L39 43.3 L41.2 44.3 L43.5 39.8 L45.6 44.3 L47.5 43.3 L44.5 36.4 Z"/>
+            </g>
+            <path d="M0 49.5 Q16 46.5 32 49.5 T64 49.5 L64 64 L0 64 Z" fill="#141517"/>
+          </svg>
+        </div>
+        <div class="space-y-0.5">
+          <h2 class="text-xl sm:text-2xl font-black tracking-tight leading-tight drop-shadow-sm" data-i18n="heroTitle">
+            Goiztiarrak MLT
+          </h2>
+          <p class="text-xs sm:text-sm text-white/95 font-medium" data-i18n="heroDesc">
+            Mendi Lasterkari Taldea · Calendario y Avisos
+          </p>
+        </div>
+
+        <!-- Compact Next Event Pill -->
+        <div id="hero-next-event" class="mt-1"></div>
+      </div>
+    </section>
+
+    <!-- DESKTOP / TABLET NAVIGATION TABS -->
+    <nav class="hidden sm:block bg-[var(--card)] border-b border-[var(--border)] px-6 py-2.5 sticky top-[61px] z-20">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5" role="tablist">
+          <button onclick="setTab('calendar')" id="tab-calendar" role="tab" class="px-3.5 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-1.5">
+            <span>📅</span>
+            <span data-i18n="tabCalendar">Calendario</span>
+          </button>
+          <button onclick="setTab('news')" id="tab-news" role="tab" class="px-3.5 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-1.5">
+            <span>📢</span>
+            <span data-i18n="tabNews">Noticias y Avisos</span>
+            <span id="badge-pinned-count" class="px-1.5 py-0.5 rounded-full text-xs font-bold bg-[#EA580C] text-white"></span>
+          </button>
+          <button onclick="setTab('licenses')" id="tab-licenses" role="tab" class="px-3.5 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-1.5">
+            <span>🪪</span>
+            <span data-i18n="tabLicenses">Licencias 2027</span>
+          </button>
+        </div>
+
+        <div id="admin-bar-actions" class="hidden shrink-0">
+          <button onclick="openCreateModal()" class="brand-btn px-3 py-2 rounded-lg text-xs font-bold transition shadow-sm flex items-center gap-1.5">
+            <span>+</span>
+            <span id="admin-cta-text" data-i18n="btnNewEvent">Nuevo evento</span>
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- ADMIN NOTICE BAR (ALSO CONTAINS MOBILE CREATE BUTTON) -->
+    <div id="admin-banner" class="hidden px-3 sm:px-6 pt-3">
+      <div class="rounded-xl border border-[#EA580C]/40 bg-[#EA580C]/10 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2 font-medium">
+          <span class="px-2 py-0.5 rounded bg-[#EA580C] text-white font-bold">JUNTA</span>
+          <span data-i18n="adminBannerText">Modo Junta activo: puedes añadir y editar carreras y avisos.</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="admin-mobile-create" onclick="openCreateModal()" class="sm:hidden brand-btn px-2.5 py-1.5 rounded-lg text-xs font-bold">+ <span id="admin-cta-mobile" data-i18n="btnNewEvent">Nuevo</span></button>
+          <button onclick="resetData()" class="underline text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-medium" data-i18n="btnResetData">Restaurar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- iOS INSTALL HINT (ONLY SHOWN ON iOS SAFARI WHEN NOT INSTALLED) -->
+    <div id="ios-install-hint" class="hidden px-3 sm:px-6 pt-3">
+      <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs">
+        <span data-i18n="iosHint">📲 Para instalarla como app en iPhone: pulsa <strong>Compartir</strong> → <strong>Añadir a pantalla de inicio</strong>.</span>
+        <button onclick="dismissIosHint()" class="text-[var(--muted-foreground)] font-bold px-1.5">✕</button>
+      </div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <main class="px-3 sm:px-6 pt-4 sm:pt-5">
+
+      <!-- ========================================================= -->
+      <!-- TAB 1: CALENDARIO                                         -->
+      <!-- ========================================================= -->
+      <section id="view-calendar" class="space-y-4 fade-in">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2 flex-1 min-w-[200px]">
+              <input id="event-search" type="search" oninput="renderCalendar()" placeholder="Buscar en el calendario..." class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] placeholder-[var(--placeholder)] text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#EA580C]" />
+            </div>
+
+            <div class="flex items-center gap-2">
+              <div class="inline-flex rounded-lg border border-[var(--border)] bg-[var(--background)] p-0.5 text-xs font-semibold">
+                <button id="cal-mode-list" onclick="setCalMode('list')" class="px-2.5 py-1.5 rounded-md transition" data-i18n="viewList">Lista</button>
+                <button id="cal-mode-month" onclick="setCalMode('month')" class="px-2.5 py-1.5 rounded-md transition" data-i18n="viewMonth">Mes</button>
+              </div>
+              <button id="btn-only-mine" onclick="toggleOnlyMine()" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs font-semibold transition" data-i18n="filterMine">Mis citas</button>
+            </div>
+          </div>
+
+          <div id="event-filters" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar whitespace-nowrap pb-0.5"></div>
+        </div>
+
+        <!-- Month Calendar View -->
+        <div id="month-calendar-wrap" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <button onclick="shiftMonth(-1)" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs font-bold hover:bg-[var(--card)]">←</button>
+            <h3 id="month-title" class="text-sm sm:text-base font-bold capitalize"></h3>
+            <button onclick="shiftMonth(1)" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs font-bold hover:bg-[var(--card)]">→</button>
+          </div>
+          <div class="grid grid-cols-7 gap-1 text-center text-xs font-semibold text-[var(--muted-foreground)]" id="month-weekdays"></div>
+          <div class="grid grid-cols-7 gap-1" id="month-grid"></div>
+          <div id="month-day-events" class="pt-2 border-t border-[var(--border)] space-y-2"></div>
+        </div>
+
+        <!-- List View -->
+        <div id="events-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+
+        <!-- Official 2027 Calendar Footnote -->
+        <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-3.5 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
+          <span data-i18n="calPendingNote">*Copas y Campeonatos puntuarán para Ranking (Calendario FNDME 2027).</span>
+          <button onclick="if(!state.isAdmin) toggleAdmin(); openCreateModal();" class="font-bold text-[#EA580C] hover:underline" data-i18n="calAddShortcut">+ Añadir fecha</button>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- TAB 2: NOTICIAS Y AVISOS                                  -->
+      <!-- ========================================================= -->
+      <section id="view-news" class="hidden space-y-4 fade-in">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+          <div id="news-filters" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar whitespace-nowrap"></div>
+          <input id="news-search" type="search" oninput="renderNews()" placeholder="Buscar avisos..." class="w-full sm:w-56 px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] placeholder-[var(--placeholder)] text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#EA580C]" />
+        </div>
+
+        <div id="news-feed" class="space-y-3"></div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- TAB 3: LICENCIAS 2027                                     -->
+      <!-- ========================================================= -->
+      <section id="view-licenses" class="hidden space-y-4 fade-in">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+          <!-- OFFICIAL AON 2027 LICENSE CALCULATOR -->
+          <div class="lg:col-span-8 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+            <div class="flex items-start justify-between gap-2 border-b border-[var(--border)] pb-3">
+              <div>
+                <h3 class="text-base font-extrabold" data-i18n="calcTitle">Calculadora de Licencia 2027 (FNDME / FEDME)</h3>
+                <p class="text-xs text-[var(--muted-foreground)]" data-i18n="calcSub">Tarifas oficiales AON 2027 (Seguros Allianz) · Apertura el 15 de diciembre.</p>
+              </div>
+              <span class="px-2 py-1 rounded-md bg-[#EA580C]/15 text-[#EA580C] text-xs font-bold shrink-0">2027</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <label class="space-y-1 block">
+                <span class="text-xs font-semibold text-[var(--muted-foreground)]" data-i18n="calcCov">Cobertura / Modalidad</span>
+                <select id="lic-mod" onchange="calcLicense()" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-xs sm:text-sm">
+                  <option value="B">Mod B · España</option>
+                  <option value="C" selected>Mod C · España, Andorra, Pirineo FR, Portugal, Marruecos</option>
+                  <option value="D">Mod D · Todo el mundo (&lt; 7.000 m)</option>
+                  <option value="E">Mod E · &gt; 7.000 m, Ártico y Antártida</option>
+                </select>
+              </label>
+
+              <label class="space-y-1 block">
+                <span class="text-xs font-semibold text-[var(--muted-foreground)]" data-i18n="calcCat">Categoría de edad</span>
+                <select id="lic-cat" onchange="calcLicense()" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-xs sm:text-sm">
+                  <option value="mayores" selected>Mayores / Helduak (18–64 años)</option>
+                  <option value="mayor65">Mayores de 65 / 65 urtetik gorakoak</option>
+                  <option value="juveniles">Juveniles / Gazteak (14–17 años)</option>
+                  <option value="infantiles">Infantiles / Haurrak (hasta 13 años)</option>
+                </select>
+              </label>
+
+              <label class="space-y-1 block">
+                <span class="text-xs font-semibold text-[var(--muted-foreground)]" data-i18n="calcType">Tipo de tarjeta</span>
+                <select id="lic-type" onchange="calcLicense()" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-xs sm:text-sm">
+                  <option value="navarra" selected>Tarjeta Navarra (FNDME / MEKNF)</option>
+                  <option value="fedme">Tarjeta Estatal (FEDME)</option>
+                </select>
+              </label>
+
+              <div class="flex items-end pb-2">
+                <label class="flex items-center gap-2 text-xs cursor-pointer">
+                  <input id="lic-parent" type="checkbox" onchange="calcLicense()" class="accent-[#EA580C] w-4 h-4 rounded" />
+                  <span data-i18n="calcParent">Padre/madre federado (-50% seguro Inf./Juv.)</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <span class="text-xs font-semibold text-[var(--muted-foreground)]" data-i18n="calcSupps">Suplementos opcionales</span>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                <label class="flex items-center gap-1.5 p-2 rounded-lg border border-[var(--border)] bg-[var(--background)] cursor-pointer">
+                  <input id="sup-esqui" type="checkbox" onchange="calcLicense()" class="accent-[#EA580C]" />
+                  <span>Esquí (+44,87 €)</span>
+                </label>
+                <label class="flex items-center gap-1.5 p-2 rounded-lg border border-[var(--border)] bg-[var(--background)] cursor-pointer">
+                  <input id="sup-btt" type="checkbox" onchange="calcLicense()" class="accent-[#EA580C]" />
+                  <span>BTT (+25,47 €)</span>
+                </label>
+                <label class="flex items-center gap-1.5 p-2 rounded-lg border border-[var(--border)] bg-[var(--background)] cursor-pointer">
+                  <input id="sup-snow" type="checkbox" onchange="calcLicense()" class="accent-[#EA580C]" />
+                  <span>Snow (+54,73 €)</span>
+                </label>
+                <label class="flex items-center gap-1.5 p-2 rounded-lg border border-[var(--border)] bg-[var(--background)] cursor-pointer">
+                  <input id="sup-pyr" type="checkbox" onchange="calcLicense()" class="accent-[#EA580C]" />
+                  <span>Pyrenaica (+8,36 €)</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="rounded-xl bg-[var(--background)] border border-[var(--border)] p-3.5 flex flex-wrap items-center justify-between gap-3">
+              <div id="lic-breakdown" class="text-xs text-[var(--muted-foreground)] space-y-0.5"></div>
+              <div class="text-right">
+                <div class="text-xs text-[var(--muted-foreground)] font-medium" data-i18n="calcTotal">Total estimado</div>
+                <div id="lic-total" class="text-2xl font-black tabular-nums text-[#EA580C]">0,00 €</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- MINIMAL VERIFIED SIDEBAR -->
+          <div class="lg:col-span-4 space-y-4">
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5">
+              <h3 class="text-sm sm:text-base font-extrabold" data-i18n="clubCardTitle">Información de Licencias</h3>
+              <div class="text-xs text-[var(--muted-foreground)] space-y-2 leading-relaxed">
+                <div class="rounded-lg bg-[var(--background)] border border-[var(--border)] p-2.5">
+                  <strong class="text-[var(--foreground)]" data-i18n="licOpenLabel">Licencias 2027:</strong>
+                  <span data-i18n="licOpenVal">Se abren el 15 de diciembre de 2026.</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Official Sponsor Card: AyerdiOreja -->
+            <div class="rounded-xl p-4 space-y-1 shadow-sm" style="background-color: #26557D; color: #FFFBF8;">
+              <div class="text-xs uppercase tracking-wider opacity-80 font-semibold" data-i18n="sponsorLabel">Patrocinador Oficial</div>
+              <div class="text-lg font-serif font-bold tracking-tight">AyerdiOreja</div>
+              <div class="text-xs tracking-widest opacity-90">FISIOTERAPIA &amp; OSTEOPATÍA</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MOBILE NATIVE-STYLE BOTTOM TAB BAR -->
+  <nav class="sm:hidden fixed bottom-0 left-0 right-0 z-30 bg-[var(--card)] border-t border-[var(--border)] px-2 pt-1.5 bottom-nav shadow-lg" role="tablist">
+    <div class="grid grid-cols-3 gap-1">
+      <button onclick="setTab('calendar')" id="mob-tab-calendar" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-xs font-semibold transition">
+        <span class="text-base leading-none">📅</span>
+        <span class="mt-1" data-i18n="tabCalendar">Calendario</span>
+      </button>
+      <button onclick="setTab('news')" id="mob-tab-news" class="relative flex flex-col items-center justify-center py-1.5 rounded-xl text-xs font-semibold transition">
+        <span class="text-base leading-none">📢</span>
+        <span class="mt-1" data-i18n="tabNewsShort">Avisos</span>
+        <span id="mob-badge-pinned" class="hidden absolute top-1 right-6 w-2 h-2 rounded-full bg-[#EA580C]"></span>
+      </button>
+      <button onclick="setTab('licenses')" id="mob-tab-licenses" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-xs font-semibold transition">
+        <span class="text-base leading-none">🪪</span>
+        <span class="mt-1" data-i18n="tabLicensesShort">Licencias</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- MODAL: EVENT DETAIL -->
+  <div id="event-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="closeModalOnBackdrop(event, 'event-modal')">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-t-2xl sm:rounded-2xl w-full max-w-lg max-h-[88vh] overflow-y-auto p-4 sm:p-6 space-y-4 shadow-2xl">
+      <div id="event-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: CREATE / EDIT EVENT OR NEWS -->
+  <div id="create-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="closeModalOnBackdrop(event, 'create-modal')">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-t-2xl sm:rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-4 sm:p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-[var(--border)] pb-3">
+        <h3 id="create-modal-title" class="text-base font-extrabold"></h3>
+        <button onclick="closeModal('create-modal')" class="px-2 py-1 rounded-lg text-sm text-[var(--muted-foreground)] hover:text-[var(--foreground)]">✕</button>
+      </div>
+      <div id="create-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="hidden fixed bottom-20 sm:bottom-4 right-4 z-50 bg-[#141517] text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-lg border border-white/10"></div>
+
+  <script>
+    // =========================================================================
+    // PWA SERVICE WORKER & INSTALL PROMPT
+    // =========================================================================
+    let deferredInstallPrompt = null;
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      document.getElementById('btn-install-pwa').classList.remove('hidden');
+    });
+    function triggerInstall() {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      deferredInstallPrompt.userChoice.then(() => {
+        deferredInstallPrompt = null;
+        document.getElementById('btn-install-pwa').classList.add('hidden');
+      });
+    }
+    function checkIosInstallHint() {
+      const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+      if (isIos && !isStandalone && !localStorage.getItem('goiz_ios_hint_dismissed')) {
+        document.getElementById('ios-install-hint').classList.remove('hidden');
+      }
+    }
+    function dismissIosHint() {
+      localStorage.setItem('goiz_ios_hint_dismissed', '1');
+      document.getElementById('ios-install-hint').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // I18N (EUSKARA / CASTELLANO)
+    // =========================================================================
+    const I18N = {
+      es: {
+        clubSubtitle: 'Mendi Lasterkari Taldea',
+        heroTitle: 'Goiztiarrak Mendi Lasterkari Taldea',
+        heroDesc: 'Calendario del club, avisos internos y consulta de licencias 2027.',
+        btnInstall: 'Instalar app',
+        tabCalendar: 'Calendario',
+        tabNews: 'Noticias y Avisos',
+        tabNewsShort: 'Avisos',
+        tabLicenses: 'Licencias 2027',
+        tabLicensesShort: 'Licencias',
+        roleMember: 'Socio',
+        roleAdmin: 'Junta',
+        adminBannerText: 'Modo Junta activo: puedes añadir y editar carreras y avisos.',
+        btnResetData: 'Restaurar',
+        btnNewEvent: 'Nuevo evento',
+        btnNewNews: 'Publicar aviso',
+        viewList: 'Lista',
+        viewMonth: 'Mes',
+        filterMine: 'Mis citas',
+        nextEventLabel: 'Próxima fecha confirmada',
+        joinRunner: 'Me apunto',
+        joinedRunner: 'Apuntado ✓',
+        details: 'Ver detalle',
+        attendeesLabel: 'apuntados',
+        all: 'Todos',
+        catCto: 'Cto. Navarro',
+        catCopa: 'Copa Navarra',
+        catRanking: 'Ranking',
+        catPropio: 'Eventos Propios',
+        catClub: 'Club',
+        newsAll: 'Todos',
+        newsUrgent: 'Importante',
+        newsSport: 'Carreras',
+        newsClub: 'Club',
+        pinned: 'FIJADO',
+        pinBtn: 'Fijar',
+        unpinBtn: 'Desfijar',
+        editBtn: 'Editar',
+        deleteBtn: 'Eliminar',
+        calPendingNote: '*Copas y Campeonatos puntuarán para Ranking (Calendario FNDME 2027).',
+        calAddShortcut: '+ Añadir fecha',
+        calcTitle: 'Calculadora de Licencia 2027 (FNDME / FEDME)',
+        calcSub: 'Tarifas oficiales AON 2027 (Seguros Allianz) · Apertura el 15 de diciembre.',
+        calcCov: 'Cobertura / Modalidad',
+        calcCat: 'Categoría de edad',
+        calcType: 'Tipo de tarjeta',
+        calcParent: 'Padre/madre federado (-50% seguro Inf./Juv.)',
+        calcSupps: 'Suplementos opcionales',
+        calcTotal: 'Total estimado',
+        clubCardTitle: 'Información de Licencias',
+        licOpenLabel: 'Licencias 2027:',
+        licOpenVal: 'Se abren el 15 de diciembre de 2026.',
+        sponsorLabel: 'Patrocinador Oficial',
+        weekdays: ['L', 'M', 'X', 'J', 'V', 'S', 'D'],
+        months: ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'],
+        monthsShort: ['ENE','FEB','MAR','ABR','MAY','JUN','JUL','AGO','SEP','OCT','NOV','DIC'],
+        noEvents: 'No hay fechas en el calendario con este filtro.',
+        noNews: 'No hay avisos en esta categoría.',
+        addCommentPlaceholder: 'Añadir un comentario...',
+        send: 'Enviar'
+      },
+      eu: {
+        clubSubtitle: 'Mendi Lasterkari Taldea',
+        heroTitle: 'Goiztiarrak Mendi Lasterkari Taldea',
+        heroDesc: 'Klubeko egutegia, barne oharrak eta 2027ko lizentzien kontsulta.',
+        btnInstall: 'App instalatu',
+        tabCalendar: 'Egutegia',
+        tabNews: 'Berriak eta Oharrak',
+        tabNewsShort: 'Oharrak',
+        tabLicenses: '2027 Lizentziak',
+        tabLicensesShort: 'Lizentziak',
+        roleMember: 'Bazkidea',
+        roleAdmin: 'Zuzendaritza',
+        adminBannerText: 'Zuzendaritza modua aktibo: lasterketak eta oharrak gehitu edo editatu ditzakezu.',
+        btnResetData: 'Berrezarri',
+        btnNewEvent: 'Hitzordu berria',
+        btnNewNews: 'Oharra argitaratu',
+        viewList: 'Zerrenda',
+        viewMonth: 'Hilabetea',
+        filterMine: 'Nire hitzorduak',
+        nextEventLabel: 'Hurrengo data baieztatua',
+        joinRunner: 'Izena eman',
+        joinedRunner: 'Izena emanda ✓',
+        details: 'Xehetasunak',
+        attendeesLabel: 'izena emanda',
+        all: 'Guztiak',
+        catCto: 'Txapelketak',
+        catCopa: 'Kopa',
+        catRanking: 'Rankinga',
+        catPropio: 'Gure Probak',
+        catClub: 'Kluba',
+        newsAll: 'Guztiak',
+        newsUrgent: 'Garrantzitsua',
+        newsSport: 'Lasterketak',
+        newsClub: 'Kluba',
+        pinned: 'FINKATUA',
+        pinBtn: 'Finkatu',
+        unpinBtn: 'Kendu',
+        editBtn: 'Editatu',
+        deleteBtn: 'Ezabatu',
+        calPendingNote: '*Kopa eta Txapelketek Rankingerako puntuatuko dute (2027ko Egutegia).',
+        calAddShortcut: '+ Data gehitu',
+        calcTitle: '2027ko Lizentzia Kalkulagailua (MEKNF / FEDME)',
+        calcSub: 'AON 2027 (Allianz) tarifa ofizialak · Irekiera abenduaren 15ean.',
+        calcCov: 'Estaldura / Modalitatea',
+        calcCat: 'Adin kategoria',
+        calcType: 'Txartel mota',
+        calcParent: 'Guraso federatua (-%50 asegurua Haur./Gazt.)',
+        calcSupps: 'Aukerako gehigarriak',
+        calcTotal: 'Guztira gutxi gorabehera',
+        clubCardTitle: 'Lizentzien Informazioa',
+        licOpenLabel: '2027ko lizentziak:',
+        licOpenVal: '2026ko abenduaren 15ean irekitzen dira.',
+        sponsorLabel: 'Babesle Ofiziala',
+        weekdays: ['Al', 'As', 'Az', 'Og', 'Or', 'Lr', 'Ig'],
+        months: ['Urtarrila','Otsaila','Martxoa','Apirila','Maiatza','Ekaina','Uztaila','Abuztua','Iraila','Urria','Azaroa','Abendua'],
+        monthsShort: ['URT','OTS','MAR','API','MAI','EKA','UZT','ABU','IRA','URR','AZA','ABE'],
+        noEvents: 'Ez dago datarik iragazki honekin.',
+        noNews: 'Ez dago oharrik kategoria honetan.',
+        addCommentPlaceholder: 'Iruzkina gehitu...',
+        send: 'Bidali'
+      }
+    };
+
+    // =========================================================================
+    // VERIFIED DATA (OFFICIAL 2027 NAVARRA CXM CALENDAR & AON 2027 PRICES)
+    // =========================================================================
+    const CURRENT_USER = 'Socio';
+
+    const DEFAULT_EVENTS = [
+      {
+        id: 'ev-lic-open-2027',
+        date: '2026-12-15',
+        title: 'Apertura de Licencias Federativas 2027 (FNDME / FEDME)',
+        titleEu: '2027ko Federazio Lizentzien Irekiera (MEKNF / FEDME)',
+        category: 'club',
+        location: 'Tramitación a través del club',
+        runners: [],
+        desc: 'El 15 de diciembre se abre el plazo para tramitar las licencias federativas de la temporada 2027. Puedes consultar las tarifas oficiales AON 2027 en la pestaña "Licencias 2027".',
+        descEu: 'Abenduaren 15ean irekitzen da 2027 denboraldiko federazio lizentziak tramitatzeko epea. AON 2027 tarifa ofizialak "2027 Lizentziak" atalean kontsulta ditzakezu.'
+      },
+      {
+        id: 'ev-sansilbestrail-2026',
+        date: '2026-12-26',
+        title: 'Sansilbestrail (Cierre 2026)',
+        titleEu: 'Sansilbestrail (2026 itxiera)',
+        category: 'copa',
+        location: 'Copa Navarra 2026',
+        runners: [],
+        desc: 'Última prueba del Calendario 2026 de Carreras por Montaña de Navarra.',
+        descEu: '2026ko Nafarroako Mendi Lasterketen Egutegiko azken proba.'
+      },
+      {
+        id: 'ev-2027-larra-belagua',
+        date: '2027-01-16',
+        title: 'Larra Belagua',
+        titleEu: 'Larra Belagua',
+        category: 'cto',
+        modality: 'SNOW',
+        location: 'Txapelketak / Campeonatos 2027',
+        runners: [],
+        desc: 'Campeonato Navarro 2027 · Modalidad Snow. Puntúa también para Ranking.',
+        descEu: '2027ko Nafarroako Txapelketa · Snow modalitatea. Rankingerako puntuagarria.'
+      },
+      {
+        id: 'ev-2027-hiru-herri',
+        date: '2027-02-14',
+        title: 'Hiru Herri',
+        titleEu: 'Hiru Herri',
+        category: 'copa',
+        location: 'Kopa 2027',
+        runners: [],
+        desc: 'Prueba de la Kopa 2027 de Carreras por Montaña de Navarra. Puntúa también para Ranking.',
+        descEu: '2027ko Nafarroako Mendi Lasterketen Kopako proba. Rankingerako puntuagarria.'
+      },
+      {
+        id: 'ev-2027-lesaka',
+        date: '2027-03-14',
+        title: 'Lesaka',
+        titleEu: 'Lesaka',
+        category: 'ranking',
+        location: 'Ranking 2027',
+        runners: [],
+        desc: 'Prueba puntuable para el Ranking 2027 de Carreras por Montaña de Navarra.',
+        descEu: '2027ko Nafarroako Mendi Lasterketen Rankingerako proba puntuagarria.'
+      },
+      {
+        id: 'ev-2027-jurramendi',
+        date: '2027-03-20',
+        title: 'Jurramendi',
+        titleEu: 'Jurramendi',
+        category: 'ranking',
+        location: 'Ranking 2027',
+        runners: [],
+        desc: 'Prueba puntuable para el Ranking 2027 de Carreras por Montaña de Navarra.',
+        descEu: '2027ko Nafarroako Mendi Lasterketen Rankingerako proba puntuagarria.'
+      },
+      {
+        id: 'ev-2027-aoiz',
+        date: '2027-04-03',
+        title: 'Aoiz',
+        titleEu: 'Aoiz',
+        category: 'copa',
+        location: 'Kopa 2027',
+        runners: [],
+        desc: 'Prueba de la Kopa 2027 de Carreras por Montaña de Navarra. Puntúa también para Ranking.',
+        descEu: '2027ko Nafarroako Mendi Lasterketen Kopako proba. Rankingerako puntuagarria.'
+      },
+      {
+        id: 'ev-2027-bera',
+        date: '2027-04-11',
+        title: 'Bera',
+        titleEu: 'Bera',
+        category: 'ranking',
+        location: 'Ranking 2027',
+        runners: [],
+        desc: 'Prueba puntuable para el Ranking 2027 de Carreras por Montaña de Navarra.',
+        descEu: '2027ko Nafarroako Mendi Lasterketen Rankingerako proba puntuagarria.'
+      },
+      {
+        id: 'ev-2027-nafarroa-xtrm',
+        date: '2027-04-24',
+        title: 'Nafarroa Xtrm',
+        titleEu: 'Nafarroa Xtrm',
+        category: 'cto',
+        modality: 'ULTRA IND. / CLUBS',
+        location: 'Txapelketak / Campeonatos 2027',
+        runners: [],
+        desc: 'Campeonato Navarro 2027 · Ultra Individual y por Clubs. Puntúa también para Ranking.',
+        descEu: '2027ko Nafarroako Txapelketa · Ultra Banaka eta Klubeka. Rankingerako puntuagarria.'
+      },
+      {
+        id: 'ev-2027-arantza',
+        date: '2027-04-24',
+        title: 'Arantza',
+        titleEu: 'Arantza',
+        category: 'ranking',
+        location: 'Ranking 2027',
+        runners: [],
+        desc: 'Prueba puntuable para el Ranking 2027 de Carreras por Montaña de Navarra.',
+        descEu: '2027ko Nafarroako Mendi Lasterketen Rankingerako proba puntuagarria.'
+      },
+      {
+        id: 'ev-2027-xtrem-higa',
+        date: '2027-05-02',
+        title: 'Xtrem Higa',
+        titleEu: 'Xtrem Higa',
+        category: 'ranking',
+        location: 'Ranking 2027',
+        runners: [],
+        desc: 'Prueba puntuable para el Ranking 2027 de Carreras por Montaña de Navarra.',
+        descEu: '2027ko Nafarroako Mendi Lasterketen Rankingerako proba puntuagarria.'
+      },
+      {
+        id: 'ev-2027-haritzen-ml',
+        date: '2027-05-15',
+        title: 'Haritzen ML',
+        titleEu: 'Haritzen ML',
+        category: 'cto',
+        modality: 'LÍNEA INDIVIDUAL',
+        location: 'Txapelketak / Campeonatos 2027',
+        runners: [],
+        desc: 'Campeonato Navarro 2027 · Línea Individual. Puntúa también para Ranking.',
+        descEu: '2027ko Nafarroako Txapelketa · Lerro Banakakoa. Rankingerako puntuagarria.'
+      },
+      {
+        id: 'ev-2027-berroeta-saioa',
+        date: '2027-05-22',
+        title: 'Berroeta-Saioa',
+        titleEu: 'Berroeta-Saioa',
+        category: 'ranking',
+        location: 'Ranking 2027',
+        runners: [],
+        desc: 'Prueba puntuable para el Ranking 2027 de Carreras por Montaña de Navarra.',
+        descEu: '2027ko Nafarroako Mendi Lasterketen Rankingerako proba puntuagarria.'
+      },
+      {
+        id: 'ev-2027-lakuntza-aralar',
+        date: '2027-05-30',
+        title: 'Lakuntza Aralar',
+        titleEu: 'Lakuntza Aralar',
+        category: 'ranking',
+        location: 'Ranking 2027',
+        runners: [],
+        desc: 'Prueba puntuable para el Ranking 2027 de Carreras por Montaña de Navarra.',
+        descEu: '2027ko Nafarroako Mendi Lasterketen Rankingerako proba puntuagarria.'
+      },
+      {
+        id: 'ev-2027-eh-mendi-erronka',
+        date: '2027-06-05',
+        title: 'EH Mendi Erronka',
+        titleEu: 'EH Mendi Erronka',
+        category: 'copa',
+        location: 'Kopa 2027',
+        runners: [],
+        desc: 'Prueba de la Kopa 2027 de Carreras por Montaña de Navarra. Puntúa también para Ranking.',
+        descEu: '2027ko Nafarroako Mendi Lasterketen Kopako proba. Rankingerako puntuagarria.'
+      },
+      {
+        id: 'ev-2027-irati',
+        date: '2027-06-05',
+        title: 'Irati',
+        titleEu: 'Irati',
+        category: 'ranking',
+        location: 'Ranking 2027',
+        runners: [],
+        desc: 'Prueba puntuable para el Ranking 2027 de Carreras por Montaña de Navarra.',
+        descEu: '2027ko Nafarroako Mendi Lasterketen Rankingerako proba puntuagarria.'
+      },
+      {
+        id: 'ev-2027-ardibidepikua',
+        date: '2027-06-12',
+        title: 'Ardibidepikua',
+        titleEu: 'Ardibidepikua',
+        category: 'copa',
+        location: 'Kopa 2027',
+        runners: [],
+        desc: 'Prueba de la Kopa 2027 de Carreras por Montaña de Navarra. Puntúa también para Ranking.',
+        descEu: '2027ko Nafarroako Mendi Lasterketen Kopako proba. Rankingerako puntuagarria.'
+      },
+      {
+        id: 'ev-2027-camille-extreme',
+        date: '2027-06-13',
+        title: 'Camille Extreme',
+        titleEu: 'Camille Extreme',
+        category: 'ranking',
+        location: 'Ranking 2027',
+        runners: [],
+        desc: 'Prueba puntuable para el Ranking 2027 de Carreras por Montaña de Navarra.',
+        descEu: '2027ko Nafarroako Mendi Lasterketen Rankingerako proba puntuagarria.'
+      },
+      {
+        id: 'ev-2027-triku',
+        date: '2027-06-26',
+        title: 'Triku',
+        titleEu: 'Triku',
+        category: 'copa',
+        location: 'Kopa 2027',
+        runners: [],
+        desc: 'Prueba de la Kopa 2027 de Carreras por Montaña de Navarra. Puntúa también para Ranking.',
+        descEu: '2027ko Nafarroako Mendi Lasterketen Kopako proba. Rankingerako puntuagarria.'
+      },
+      {
+        id: 'ev-2027-beriain',
+        date: '2027-09-19',
+        title: 'Beriain',
+        titleEu: 'Beriain',
+        category: 'cto',
+        modality: 'KV IND. / CLUBS',
+        location: 'Txapelketak / Campeonatos 2027',
+        runners: [],
+        desc: 'Campeonato Navarro 2027 · KV (Kilómetro Vertical) Individual y por Clubs. Puntúa también para Ranking.',
+        descEu: '2027ko Nafarroako Txapelketa · KV Banaka eta Klubeka. Rankingerako puntuagarria.'
+      },
+      {
+        id: 'ev-2027-mendira-joan-etorria',
+        date: '2027-10-03',
+        title: 'Mendira Joan Etorria',
+        titleEu: 'Mendira Joan Etorria',
+        category: 'ranking',
+        location: 'Ranking 2027',
+        runners: [],
+        desc: 'Prueba puntuable para el Ranking 2027 de Carreras por Montaña de Navarra.',
+        descEu: '2027ko Nafarroako Mendi Lasterketen Rankingerako proba puntuagarria.'
+      },
+      {
+        id: 'ev-2027-kontrabandistak',
+        date: '2027-10-09',
+        title: 'Kontrabandistak',
+        titleEu: 'Kontrabandistak',
+        category: 'copa',
+        location: 'Kopa 2027',
+        runners: [],
+        desc: 'Prueba de la Kopa 2027 de Carreras por Montaña de Navarra. Puntúa también para Ranking.',
+        descEu: '2027ko Nafarroako Mendi Lasterketen Kopako proba. Rankingerako puntuagarria.'
+      },
+      {
+        id: 'ev-2027-basajaun',
+        date: '2027-10-16',
+        title: 'Basajaun',
+        titleEu: 'Basajaun',
+        category: 'ranking',
+        location: 'Ranking 2027',
+        runners: [],
+        desc: 'Prueba puntuable para el Ranking 2027 de Carreras por Montaña de Navarra.',
+        descEu: '2027ko Nafarroako Mendi Lasterketen Rankingerako proba puntuagarria.'
+      },
+      {
+        id: 'ev-2027-betagarri',
+        date: '2027-10-23',
+        title: 'Betagarri',
+        titleEu: 'Betagarri',
+        category: 'cto',
+        modality: 'CLUBS',
+        location: 'Txapelketak / Campeonatos 2027',
+        runners: [],
+        desc: 'Campeonato Navarro 2027 · Modalidad Clubs. Puntúa también para Ranking.',
+        descEu: '2027ko Nafarroako Txapelketa · Klubak modalitatea. Rankingerako puntuagarria.'
+      },
+      {
+        id: 'ev-2027-arroniz',
+        date: '2027-11-06',
+        title: 'Arroniz',
+        titleEu: 'Arroniz',
+        category: 'ranking',
+        location: 'Ranking 2027',
+        runners: [],
+        desc: 'Prueba puntuable para el Ranking 2027 de Carreras por Montaña de Navarra.',
+        descEu: '2027ko Nafarroako Mendi Lasterketen Rankingerako proba puntuagarria.'
+      },
+      {
+        id: 'ev-2027-sansilbestrail',
+        date: '2027-12-18',
+        title: 'Sansilbestrail',
+        titleEu: 'Sansilbestrail',
+        category: 'ranking',
+        location: 'Ranking 2027',
+        runners: [],
+        desc: 'Prueba puntuable para el Ranking 2027 de Carreras por Montaña de Navarra.',
+        descEu: '2027ko Nafarroako Mendi Lasterketen Rankingerako proba puntuagarria.'
+      }
+    ];
+
+    const DEFAULT_NEWS = [
+      {
+        id: 'n-lic-open-2027',
+        date: '2026-12-05',
+        author: 'Goiztiarrak MLT',
+        category: 'urgent',
+        pinned: true,
+        title: 'El 15 de diciembre se abren las Licencias Federativas 2027',
+        titleEu: 'Abenduaren 15ean irekiko dira 2027ko Federazio Lizentziak',
+        body: 'Ya están disponibles las tarifas oficiales AON 2027 (Seguros Allianz) en la pestaña "Licencias 2027" para que puedas calcular tu modalidad (B, C, D o E), tarjeta Navarra o FEDME y suplementos antes de la apertura del 15 de diciembre.',
+        bodyEu: 'Jada eskuragarri daude AON 2027 (Allianz) tarifa ofizialak "2027 Lizentziak" atalean, abenduaren 15eko irekieraren aurretik zure modalitatea (B, C, D edo E), txartela eta gehigarriak kalkulatzeko.',
+        likes: 0,
+        likedByMe: false,
+        comments: []
+      },
+      {
+        id: 'n-cal-2027',
+        date: '2026-12-05',
+        author: 'Goiztiarrak MLT',
+        category: 'sport',
+        pinned: false,
+        title: 'Publicado el Calendario 2027 de Carreras por Montaña de Navarra',
+        titleEu: 'Argitaratua 2027ko Nafarroako Mendi Lasterketen Egutegia',
+        body: 'Ya tienes cargadas en la pestaña "Calendario" las 24 pruebas del calendario oficial 2027: 5 Campeonatos (Larra Belagua Snow, Nafarroa Xtrm Ultra Ind. y Clubs, Haritzen ML Línea Individual, Beriain KV Ind. y Clubs y Betagarri Clubs), 6 pruebas de Kopa y 13 pruebas de Ranking. Copas y Campeonatos también puntuarán para el Ranking.',
+        bodyEu: 'Jada "Egutegia" atalean ikusgai daude 2027ko egutegi ofizialeko 24 lasterketak: 5 Txapelketa (Larra Belagua Snow, Nafarroa Xtrm Ultra Banaka eta Klubeka, Haritzen ML Lerro Banakakoa, Beriain KV Banaka eta Klubeka eta Betagarri Klubak), 6 Kopa proba eta 13 Ranking proba. Kopa eta Txapelketek ere Rankingerako puntuatuko dute.',
+        likes: 0,
+        likedByMe: false,
+        comments: []
+      }
+    ];
+
+    const LICENSE_2027 = {
+      B: {
+        mayor65:   { seg: 57.38, fndme: 14.00, navarra: 71.38,  fedmeExtra: 15.50 },
+        mayores:   { seg: 82.30, fndme: 14.00, navarra: 96.30,  fedmeExtra: 15.50 },
+        juveniles: { seg: 29.71, fndme: 1.00,  navarra: 30.71,  fedmeExtra: 8.00  },
+        infantiles:{ seg: 23.11, fndme: 0.50,  navarra: 23.61,  fedmeExtra: 2.50  }
+      },
+      C: {
+        mayor65:   { seg: 85.25, fndme: 14.00, navarra: 93.32,  fedmeExtra: 15.50 },
+        mayores:   { seg: 104.25,fndme: 14.00, navarra: 118.25, fedmeExtra: 15.50 },
+        juveniles: { seg: 51.66, fndme: 1.00,  navarra: 52.66,  fedmeExtra: 8.00  },
+        infantiles:{ seg: 45.05, fndme: 0.50,  navarra: 45.55,  fedmeExtra: 2.50  }
+      },
+      D: {
+        mayor65:   { seg: 155.31,fndme: 14.00, navarra: 169.31, fedmeExtra: 15.50 },
+        mayores:   { seg: 180.23,fndme: 14.00, navarra: 194.23, fedmeExtra: 15.50 },
+        juveniles: { seg: 127.64,fndme: 1.00,  navarra: 128.64, fedmeExtra: 8.00  },
+        infantiles:{ seg: 121.04,fndme: 0.50,  navarra: 121.54, fedmeExtra: 2.50  }
+      },
+      E: {
+        mayor65:   { seg: 1987.22,fndme: 14.00, navarra: 2001.22, fedmeExtra: 15.50 },
+        mayores:   { seg: 1987.22,fndme: 14.00, navarra: 2001.22, fedmeExtra: 15.50 },
+        juveniles: { seg: 1987.22,fndme: 1.00,  navarra: 1988.22, fedmeExtra: 8.00  },
+        infantiles:{ seg: 1987.22,fndme: 0.50,  navarra: 1987.72, fedmeExtra: 2.50  }
+      }
+    };
+
+    // =========================================================================
+    // STATE & THEME
+    // =========================================================================
+    const STORAGE_KEY = 'goiztiarrak_mlt_pwa_v1';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          parsed.onlyMine = false;
+          parsed.calFilter = 'all';
+          return parsed;
+        }
+      } catch (e) {}
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      return {
+        lang: 'es',
+        theme: prefersDark ? 'dark' : 'light',
+        isAdmin: false,
+        tab: 'calendar',
+        calMode: 'list',
+        calFilter: 'all',
+        onlyMine: false,
+        calYear: 2027,
+        calMonth: 0,
+        selectedDay: '2027-01-16',
+        newsFilter: 'all',
+        events: structuredClone(DEFAULT_EVENTS),
+        news: structuredClone(DEFAULT_NEWS)
+      };
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function applyTheme() {
+      const dark = state.theme === 'dark';
+      document.documentElement.classList.toggle('dark', dark);
+      document.getElementById('theme-toggle').textContent = dark ? '☀️' : '🌙';
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      saveState();
+      applyTheme();
+    }
+
+    function t(key) {
+      return (I18N[state.lang] && I18N[state.lang][key]) || I18N.es[key] || key;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    // =========================================================================
+    // NAVIGATION, LANGUAGE & ROLE
+    // =========================================================================
+    function setLang(lang) { state.lang = lang; saveState(); renderAll(); }
+
+    function toggleAdmin() {
+      state.isAdmin = !state.isAdmin;
+      saveState();
+      renderAll();
+      showToast(state.isAdmin
+        ? (state.lang === 'eu' ? 'Zuzendaritza modua aktibatuta' : 'Modo Junta activado')
+        : (state.lang === 'eu' ? 'Bazkide ikuspegia' : 'Vista de Socio'));
+    }
+
+    function setTab(tab) {
+      state.tab = tab;
+      saveState();
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetData() {
+      state.events = structuredClone(DEFAULT_EVENTS);
+      state.news = structuredClone(DEFAULT_NEWS);
+      saveState();
+      renderAll();
+      showToast(state.lang === 'eu' ? 'Datuak berrezarri dira' : 'Datos restaurados');
+    }
+
+    function applyStaticI18n() {
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (key !== 'iosHint') el.textContent = t(key);
+      });
+
+      document.getElementById('lang-eu').className = state.lang === 'eu'
+        ? 'px-2 py-1 rounded-md transition tab-active'
+        : 'px-2 py-1 rounded-md transition text-[var(--muted-foreground)]';
+      document.getElementById('lang-es').className = state.lang === 'es'
+        ? 'px-2 py-1 rounded-md transition tab-active'
+        : 'px-2 py-1 rounded-md transition text-[var(--muted-foreground)]';
+
+      document.getElementById('role-label').textContent = state.isAdmin ? t('roleAdmin') : t('roleMember');
+      document.getElementById('role-dot').style.backgroundColor = state.isAdmin ? '#EA580C' : '#00994C';
+      document.getElementById('admin-banner').classList.toggle('hidden', !state.isAdmin);
+
+      const adminActions = document.getElementById('admin-bar-actions');
+      const adminCta = document.getElementById('admin-cta-text');
+      const adminCtaMob = document.getElementById('admin-cta-mobile');
+      const adminMobBtn = document.getElementById('admin-mobile-create');
+      if (state.isAdmin && state.tab !== 'licenses') {
+        const label = state.tab === 'calendar' ? t('btnNewEvent') : t('btnNewNews');
+        adminActions.classList.remove('hidden');
+        adminMobBtn.classList.remove('hidden');
+        adminCta.textContent = label;
+        adminCtaMob.textContent = label;
+      } else {
+        adminActions.classList.add('hidden');
+        adminMobBtn.classList.add('hidden');
+      }
+
+      ['calendar', 'news', 'licenses'].forEach(id => {
+        const btn = document.getElementById('tab-' + id);
+        const mobBtn = document.getElementById('mob-tab-' + id);
+        const view = document.getElementById('view-' + id);
+        const active = state.tab === id;
+
+        btn.className = active
+          ? 'px-3.5 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-1.5 tab-active shadow-sm'
+          : 'px-3.5 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-1.5 text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--background)]';
+
+        mobBtn.className = active
+          ? 'relative flex flex-col items-center justify-center py-1.5 rounded-xl text-xs font-bold text-[#EA580C] bg-[#EA580C]/10 transition'
+          : 'relative flex flex-col items-center justify-center py-1.5 rounded-xl text-xs font-medium text-[var(--muted-foreground)] transition';
+
+        view.classList.toggle('hidden', !active);
+      });
+
+      const pinnedCount = state.news.filter(n => n.pinned).length;
+      const badge = document.getElementById('badge-pinned-count');
+      badge.textContent = pinnedCount;
+      badge.classList.toggle('hidden', pinnedCount === 0);
+      document.getElementById('mob-badge-pinned').classList.toggle('hidden', pinnedCount === 0);
+    }
+
+    function renderHeroNext() {
+      const todayIso = new Date().toISOString().slice(0, 10);
+      const sorted = [...state.events].sort((a, b) => a.date.localeCompare(b.date));
+      const next = sorted.find(e => e.date >= todayIso) || sorted[0];
+      const box = document.getElementById('hero-next-event');
+      if (!next) { box.classList.add('hidden'); return; }
+      box.classList.remove('hidden');
+      const d = parseDate(next.date);
+      const title = state.lang === 'eu' && next.titleEu ? next.titleEu : next.title;
+      box.innerHTML = `
+        <button onclick="openEventDetail('${next.id}')" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white text-[#141517] hover:bg-white/95 text-xs font-bold shadow-sm transition max-w-full">
+          <span>📅 ${d.day} ${t('monthsShort')[d.month]}</span>
+          <span class="truncate max-w-[190px] sm:max-w-[280px]">${escapeHtml(title)}</span>
+          <span class="text-[#EA580C]">→</span>
+        </button>
+      `;
+    }
+
+    // =========================================================================
+    // TAB 1: CALENDARIO
+    // =========================================================================
+    const CAT_META = {
+      cto:     { bg: '#EA580C', text: '#FFFFFF', i18n: 'catCto' },
+      copa:    { bg: '#26557D', text: '#FFFFFF', i18n: 'catCopa' },
+      ranking: { bg: '#D97706', text: '#FFFFFF', i18n: 'catRanking' },
+      propio:  { bg: '#00994C', text: '#FFFFFF', i18n: 'catPropio' },
+      club:    { bg: '#475569', text: '#FFFFFF', i18n: 'catClub' }
+    };
+
+    function setCalMode(mode) { state.calMode = mode; saveState(); renderCalendar(); }
+    function setCalFilter(cat) { state.calFilter = cat; saveState(); renderCalendar(); }
+    function toggleOnlyMine() { state.onlyMine = !state.onlyMine; saveState(); renderCalendar(); }
+    function resetCalendarFilters() {
+      state.onlyMine = false;
+      state.calFilter = 'all';
+      const searchEl = document.getElementById('event-search');
+      if (searchEl) searchEl.value = '';
+      saveState();
+      renderCalendar();
+    }
+
+    function shiftMonth(delta) {
+      state.calMonth += delta;
+      if (state.calMonth > 11) { state.calMonth = 0; state.calYear++; }
+      if (state.calMonth < 0)  { state.calMonth = 11; state.calYear--; }
+      saveState();
+      renderCalendar();
+    }
+
+    function selectCalDay(iso) {
+      state.selectedDay = iso;
+      saveState();
+      renderMonthView(getFilteredEvents());
+    }
+
+    function toggleJoinEvent(id, e) {
+      if (e) e.stopPropagation();
+      const ev = state.events.find(x => x.id === id);
+      if (!ev) return;
+      const idx = ev.runners.indexOf(CURRENT_USER);
+      if (idx >= 0) ev.runners.splice(idx, 1);
+      else ev.runners.push(CURRENT_USER);
+      saveState();
+      renderAll();
+    }
+
+    function deleteEvent(id) {
+      state.events = state.events.filter(x => x.id !== id);
+      saveState();
+      closeModal('event-modal');
+      renderAll();
+      showToast(state.lang === 'eu' ? 'Hitzordua ezabatuta' : 'Evento eliminado');
+    }
+
+    function getFilteredEvents() {
+      const q = (document.getElementById('event-search')?.value || '').trim().toLowerCase();
+      return state.events
+        .filter(ev => {
+          if (state.calFilter !== 'all' && ev.category !== state.calFilter) return false;
+          if (state.onlyMine && !ev.runners.includes(CURRENT_USER)) return false;
+          if (q) {
+            const hay = `${ev.title} ${ev.titleEu || ''} ${ev.modality || ''} ${ev.location || ''} ${ev.desc || ''}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        })
+        .sort((a, b) => a.date.localeCompare(b.date));
+    }
+
+    function renderCalendar() {
+      document.getElementById('cal-mode-list').className = state.calMode === 'list'
+        ? 'px-2.5 py-1.5 rounded-md transition tab-active'
+        : 'px-2.5 py-1.5 rounded-md transition text-[var(--muted-foreground)]';
+      document.getElementById('cal-mode-month').className = state.calMode === 'month'
+        ? 'px-2.5 py-1.5 rounded-md transition tab-active'
+        : 'px-2.5 py-1.5 rounded-md transition text-[var(--muted-foreground)]';
+
+      document.getElementById('btn-only-mine').className = state.onlyMine
+        ? 'px-3 py-1.5 rounded-lg text-xs font-semibold transition tab-active'
+        : 'px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs font-semibold transition hover:bg-[var(--card)]';
+
+      const filters = [
+        { id: 'all', label: t('all') },
+        { id: 'cto', label: t('catCto') },
+        { id: 'copa', label: t('catCopa') },
+        { id: 'ranking', label: t('catRanking') },
+        { id: 'propio', label: t('catPropio') },
+        { id: 'club', label: t('catClub') }
+      ];
+      document.getElementById('event-filters').innerHTML = filters.map(f => {
+        const active = state.calFilter === f.id;
+        const count = f.id === 'all' ? state.events.length : state.events.filter(e => e.category === f.id).length;
+        return `<button onclick="setCalFilter('${f.id}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+          active ? 'tab-active' : 'bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]'
+        }">${f.label} <span class="opacity-75">(${count})</span></button>`;
+      }).join('');
+
+      const filtered = getFilteredEvents();
+      document.getElementById('month-calendar-wrap').classList.toggle('hidden', state.calMode !== 'month');
+      document.getElementById('events-list').classList.toggle('hidden', state.calMode === 'month');
+
+      if (state.calMode === 'month') {
+        renderMonthView(filtered);
+        return;
+      }
+
+      const container = document.getElementById('events-list');
+      if (!filtered.length) {
+        container.innerHTML = `
+          <div class="col-span-full bg-[var(--card)] border border-[var(--border)] rounded-xl p-6 text-center space-y-3">
+            <div class="text-sm text-[var(--muted-foreground)]">${t('noEvents')}</div>
+            <button onclick="resetCalendarFilters()" class="brand-btn px-4 py-2 rounded-lg text-xs font-bold shadow-sm">
+              ${state.lang === 'eu' ? 'Lasterketa guztiak ikusi' : 'Ver todas las carreras'}
+            </button>
+          </div>
+        `;
+        return;
+      }
+      container.innerHTML = filtered.map(ev => renderEventCard(ev)).join('');
+    }
+
+    function renderEventCard(ev) {
+      const d = parseDate(ev.date);
+      const meta = CAT_META[ev.category] || CAT_META.club;
+      const isJoined = ev.runners.includes(CURRENT_USER);
+      const title = state.lang === 'eu' && ev.titleEu ? ev.titleEu : ev.title;
+
+      return `
+        <article onclick="openEventDetail('${ev.id}')" class="bg-[var(--card)] border border-[var(--border)] hover:border-[#EA580C]/60 rounded-xl p-4 flex flex-col justify-between gap-3 cursor-pointer transition shadow-sm">
+          <div class="flex items-start gap-3">
+            <div class="w-14 shrink-0 rounded-xl border border-[var(--border)] bg-[var(--background)] text-center py-2">
+              <div class="text-xs font-extrabold text-[#EA580C] leading-none">${t('monthsShort')[d.month]}</div>
+              <div class="text-xl font-black tabular-nums leading-tight mt-0.5">${String(d.day).padStart(2, '0')}</div>
+              <div class="text-xs text-[var(--muted-foreground)] leading-none">${d.year}</div>
+            </div>
+
+            <div class="min-w-0 flex-1 space-y-1.5">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded-md text-xs font-bold" style="background:${meta.bg}; color:${meta.text}">${t(meta.i18n)}</span>
+                ${ev.modality ? `<span class="px-2 py-0.5 rounded-md text-xs font-extrabold border border-[#EA580C]/40 bg-[#EA580C]/10 text-[#EA580C]">${escapeHtml(ev.modality)}</span>` : ''}
+              </div>
+              <h3 class="text-sm sm:text-base font-extrabold leading-snug">${escapeHtml(title)}</h3>
+              ${ev.location ? `<div class="text-xs text-[var(--muted-foreground)]">📍 ${escapeHtml(ev.location)}</div>` : ''}
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-[var(--border)]">
+            <div class="text-xs text-[var(--muted-foreground)] font-medium">
+              <strong class="text-[var(--foreground)] tabular-nums">${ev.runners.length}</strong> ${t('attendeesLabel')}
+            </div>
+            <div class="flex items-center gap-1.5">
+              ${state.isAdmin ? `<button onclick="openEditEvent('${ev.id}', event)" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[#EA580C] text-xs font-semibold transition">✏️ ${t('editBtn')}</button>` : ''}
+              <button onclick="toggleJoinEvent('${ev.id}', event)" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+                isJoined ? 'bg-[#00994C] text-white' : 'brand-btn'
+              }">${isJoined ? t('joinedRunner') : t('joinRunner')}</button>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderMonthView(filtered) {
+      const y = state.calYear, m = state.calMonth;
+      document.getElementById('month-title').textContent = `${t('months')[m]} ${y}`;
+      document.getElementById('month-weekdays').innerHTML = t('weekdays').map(w => `<div class="py-1">${w}</div>`).join('');
+
+      const startOffset = (new Date(y, m, 1).getDay() + 6) % 7;
+      const daysInMonth = new Date(y, m + 1, 0).getDate();
+      const byDate = {};
+      filtered.forEach(ev => {
+        if (!byDate[ev.date]) byDate[ev.date] = [];
+        byDate[ev.date].push(ev);
+      });
+
+      let cells = '';
+      for (let i = 0; i < startOffset; i++) cells += `<div class="h-14 rounded-lg bg-[var(--background)]/40"></div>`;
+      for (let day = 1; day <= daysInMonth; day++) {
+        const iso = `${y}-${String(m + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const evs = byDate[iso] || [];
+        cells += `
+          <button onclick="selectCalDay('${iso}')" class="h-14 rounded-lg border border-[var(--border)] bg-[var(--background)] p-1.5 flex flex-col justify-between text-left transition hover:border-[#EA580C] ${state.selectedDay === iso ? 'cal-day-active' : ''}">
+            <span class="text-xs font-bold tabular-nums">${day}</span>
+            <div class="flex flex-wrap gap-1">
+              ${evs.slice(0, 3).map(ev => `<span class="w-2 h-2 rounded-full" style="background:${(CAT_META[ev.category] || CAT_META.club).bg}"></span>`).join('')}
+            </div>
+          </button>
+        `;
+      }
+      document.getElementById('month-grid').innerHTML = cells;
+
+      const dayEvs = byDate[state.selectedDay] || [];
+      const monthPrefix = `${y}-${String(m + 1).padStart(2, '0')}`;
+      const listToShow = dayEvs.length ? dayEvs : filtered.filter(e => e.date.startsWith(monthPrefix));
+      const wrap = document.getElementById('month-day-events');
+      wrap.innerHTML = listToShow.length
+        ? `<div class="grid grid-cols-1 md:grid-cols-2 gap-3">${listToShow.map(ev => renderEventCard(ev)).join('')}</div>`
+        : `<div class="text-xs text-[var(--muted-foreground)] py-2">${t('noEvents')}</div>`;
+    }
+
+    function openEventDetail(id) {
+      const ev = state.events.find(x => x.id === id);
+      if (!ev) return;
+      const d = parseDate(ev.date);
+      const meta = CAT_META[ev.category] || CAT_META.club;
+      const isJoined = ev.runners.includes(CURRENT_USER);
+      const title = state.lang === 'eu' && ev.titleEu ? ev.titleEu : ev.title;
+      const desc = state.lang === 'eu' && ev.descEu ? ev.descEu : ev.desc;
+
+      document.getElementById('event-modal-body').innerHTML = `
+        <div class="flex items-start justify-between gap-3">
+          <div class="space-y-1.5">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded-md text-xs font-bold inline-block" style="background:${meta.bg}; color:${meta.text}">${t(meta.i18n)}</span>
+              ${ev.modality ? `<span class="px-2 py-0.5 rounded-md text-xs font-extrabold border border-[#EA580C]/40 bg-[#EA580C]/10 text-[#EA580C]">${escapeHtml(ev.modality)}</span>` : ''}
+            </div>
+            <h3 class="text-lg font-extrabold leading-snug">${escapeHtml(title)}</h3>
+          </div>
+          <button onclick="closeModal('event-modal')" class="px-2 py-1 rounded-lg text-sm text-[var(--muted-foreground)] hover:text-[var(--foreground)]">✕</button>
+        </div>
+
+        <div class="text-xs text-[var(--muted-foreground)] flex flex-wrap gap-3">
+          <span>📅 ${d.day} ${t('monthsShort')[d.month]} ${d.year}</span>
+          ${ev.location ? `<span>📍 ${escapeHtml(ev.location)}</span>` : ''}
+        </div>
+
+        ${desc ? `<p class="text-xs sm:text-sm leading-relaxed text-[var(--foreground)]">${escapeHtml(desc)}</p>` : ''}
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[var(--border)]">
+          ${state.isAdmin ? `
+            <div class="flex items-center gap-1.5">
+              <button onclick="openEditEvent('${ev.id}')" class="px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[#EA580C] text-xs font-bold">✏️ ${t('editBtn')}</button>
+              <button onclick="deleteEvent('${ev.id}')" class="px-3 py-2 rounded-lg text-xs font-bold text-[#EF0014] hover:bg-[#EF0014]/10">${t('deleteBtn')}</button>
+            </div>
+          ` : '<div></div>'}
+          <button onclick="toggleJoinEvent('${ev.id}'); openEventDetail('${ev.id}');" class="px-4 py-2 rounded-lg text-xs font-bold transition ${
+            isJoined ? 'bg-[#00994C] text-white' : 'brand-btn'
+          }">${isJoined ? t('joinedRunner') : t('joinRunner')}</button>
+        </div>
+      `;
+      document.getElementById('event-modal').classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // TAB 2: NOTICIAS Y AVISOS
+    // =========================================================================
+    const NEWS_META = {
+      urgent: { bg: '#EF0014', text: '#FFFFFF', i18n: 'newsUrgent' },
+      sport:  { bg: '#EA580C', text: '#FFFFFF', i18n: 'newsSport' },
+      club:   { bg: '#26557D', text: '#FFFFFF', i18n: 'newsClub' }
+    };
+
+    function setNewsFilter(cat) { state.newsFilter = cat; saveState(); renderNews(); }
+    function toggleLikeNews(id) {
+      const n = state.news.find(x => x.id === id);
+      if (!n) return;
+      n.likedByMe = !n.likedByMe;
+      n.likes += n.likedByMe ? 1 : -1;
+      saveState();
+      renderNews();
+    }
+    function togglePinNews(id) {
+      const n = state.news.find(x => x.id === id);
+      if (!n) return;
+      n.pinned = !n.pinned;
+      saveState();
+      renderAll();
+    }
+    function deleteNews(id) {
+      state.news = state.news.filter(x => x.id !== id);
+      saveState();
+      renderAll();
+    }
+    function addComment(newsId, e) {
+      e.preventDefault();
+      const input = document.getElementById('comment-input-' + newsId);
+      const val = (input.value || '').trim();
+      if (!val) return;
+      const n = state.news.find(x => x.id === newsId);
+      if (!n) return;
+      n.comments.push({ author: state.isAdmin ? t('roleAdmin') : t('roleMember'), text: val, time: state.lang === 'eu' ? 'Oraintxe' : 'Ahora' });
+      saveState();
+      renderNews();
+    }
+
+    function renderNews() {
+      const cats = [
+        { id: 'all', label: t('newsAll') },
+        { id: 'urgent', label: t('newsUrgent') },
+        { id: 'sport', label: t('newsSport') },
+        { id: 'club', label: t('newsClub') }
+      ];
+      document.getElementById('news-filters').innerHTML = cats.map(c => {
+        const active = state.newsFilter === c.id;
+        return `<button onclick="setNewsFilter('${c.id}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+          active ? 'tab-active' : 'bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]'
+        }">${c.label}</button>`;
+      }).join('');
+
+      const q = (document.getElementById('news-search')?.value || '').trim().toLowerCase();
+      const list = state.news
+        .filter(n => {
+          if (state.newsFilter !== 'all' && n.category !== state.newsFilter) return false;
+          if (q && !`${n.title} ${n.titleEu || ''} ${n.body}`.toLowerCase().includes(q)) return false;
+          return true;
+        })
+        .sort((a, b) => (b.pinned - a.pinned) || b.date.localeCompare(a.date));
+
+      const feed = document.getElementById('news-feed');
+      if (!list.length) {
+        feed.innerHTML = `<div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-8 text-center text-sm text-[var(--muted-foreground)]">${t('noNews')}</div>`;
+        return;
+      }
+
+      feed.innerHTML = list.map(n => {
+        const meta = NEWS_META[n.category] || NEWS_META.club;
+        const title = state.lang === 'eu' && n.titleEu ? n.titleEu : n.title;
+        const body = state.lang === 'eu' && n.bodyEu ? n.bodyEu : n.body;
+        const d = parseDate(n.date);
+
+        return `
+          <article class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                ${n.pinned ? `<span class="px-2 py-0.5 rounded-md text-xs font-extrabold bg-[#141517] text-white">📌 ${t('pinned')}</span>` : ''}
+                <span class="px-2 py-0.5 rounded-md text-xs font-bold" style="background:${meta.bg}; color:${meta.text}">${t(meta.i18n)}</span>
+                <span class="text-xs text-[var(--muted-foreground)]">${d.day} ${t('monthsShort')[d.month]} ${d.year} · ${escapeHtml(n.author)}</span>
+              </div>
+              ${state.isAdmin ? `
+                <div class="flex items-center gap-2 text-xs font-semibold">
+                  <button onclick="openEditNews('${n.id}')" class="text-[#EA580C] underline">${t('editBtn')}</button>
+                  <button onclick="togglePinNews('${n.id}')" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] underline">${n.pinned ? t('unpinBtn') : t('pinBtn')}</button>
+                  <button onclick="deleteNews('${n.id}')" class="text-[#EF0014] underline">${t('deleteBtn')}</button>
+                </div>
+              ` : ''}
+            </div>
+
+            <h3 class="text-base sm:text-lg font-extrabold leading-snug">${escapeHtml(title)}</h3>
+            <p class="text-xs sm:text-sm leading-relaxed text-[var(--foreground)]/90">${escapeHtml(body)}</p>
+
+            <div class="pt-3 border-t border-[var(--border)] space-y-3">
+              <div class="flex items-center gap-3 text-xs">
+                <button onclick="toggleLikeNews('${n.id}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border transition font-semibold ${
+                  n.likedByMe ? 'border-[#EA580C] bg-[#EA580C]/10 text-[#EA580C]' : 'border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]'
+                }">
+                  <span>👍</span>
+                  <span class="tabular-nums">${n.likes}</span>
+                </button>
+                <span class="text-[var(--muted-foreground)]">💬 ${n.comments.length}</span>
+              </div>
+
+              ${n.comments.length ? `
+                <div class="space-y-1.5">
+                  ${n.comments.map(c => `
+                    <div class="rounded-lg bg-[var(--background)] px-3 py-2 text-xs flex items-start justify-between gap-2">
+                      <div><strong class="font-bold">${escapeHtml(c.author)}:</strong> ${escapeHtml(c.text)}</div>
+                      <span class="text-[var(--muted-foreground)] shrink-0">${escapeHtml(c.time)}</span>
+                    </div>
+                  `).join('')}
+                </div>
+              ` : ''}
+
+              <form onsubmit="addComment('${n.id}', event)" class="flex items-center gap-2">
+                <input id="comment-input-${n.id}" type="text" placeholder="${t('addCommentPlaceholder')}" class="flex-1 px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs focus:outline-none focus:ring-2 focus:ring-[#EA580C]" />
+                <button type="submit" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--card)] text-xs font-bold">${t('send')}</button>
+              </form>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // TAB 3: LICENSE 2027 CALCULATOR
+    // =========================================================================
+    function calcLicense() {
+      const mod = document.getElementById('lic-mod').value;
+      const cat = document.getElementById('lic-cat').value;
+      const type = document.getElementById('lic-type').value;
+      const parentFed = document.getElementById('lic-parent').checked;
+
+      const row = LICENSE_2027[mod][cat];
+      const eligibleDiscount = (cat === 'infantiles' || cat === 'juveniles') && parentFed;
+      const segCost = eligibleDiscount ? +(row.seg * 0.5).toFixed(2) : row.seg;
+
+      const baseCard = eligibleDiscount ? +(segCost + row.fndme).toFixed(2) : row.navarra;
+      const fedmeExtra = type === 'fedme' ? row.fedmeExtra : 0;
+
+      let supps = 0;
+      const suppLabels = [];
+      if (document.getElementById('sup-esqui').checked) { supps += 44.87; suppLabels.push('Esquí'); }
+      if (document.getElementById('sup-btt').checked)   { supps += 25.47; suppLabels.push('BTT'); }
+      if (document.getElementById('sup-snow').checked)  { supps += 54.73; suppLabels.push('Snow'); }
+      if (document.getElementById('sup-pyr').checked)   { supps += 8.36;  suppLabels.push('Pyrenaica'); }
+
+      const total = baseCard + fedmeExtra + supps;
+
+      const lines = [
+        `Tarjeta ${type === 'fedme' ? 'FEDME' : 'Navarra'} (${mod}): <strong>${fmtEur(baseCard + fedmeExtra)}</strong>${eligibleDiscount ? ' (-50% seguro)' : ''}`
+      ];
+      if (supps > 0) lines.push(`Suplementos (${suppLabels.join(', ')}): <strong>${fmtEur(supps)}</strong>`);
+
+      document.getElementById('lic-breakdown').innerHTML = lines.map(l => `<div>${l}</div>`).join('');
+      document.getElementById('lic-total').textContent = fmtEur(total);
+    }
+
+    // =========================================================================
+    // ADMIN CREATE / EDIT MODALS
+    // =========================================================================
+    function openEditEvent(id, e) {
+      if (e) e.stopPropagation();
+      closeModal('event-modal');
+      openEventFormModal(id);
+    }
+    function openEditNews(id) { openNewsFormModal(id); }
+    function openCreateModal() {
+      if (state.tab === 'calendar') openEventFormModal(null);
+      else openNewsFormModal(null);
+    }
+
+    function openEventFormModal(editId) {
+      const ev = editId ? state.events.find(x => x.id === editId) : null;
+      const titleEl = document.getElementById('create-modal-title');
+      const bodyEl = document.getElementById('create-modal-body');
+
+      titleEl.textContent = ev ? '✏️ ' + t('editBtn') : '📅 ' + t('btnNewEvent');
+      const curTitle = ev ? (state.lang === 'eu' && ev.titleEu ? ev.titleEu : ev.title) : '';
+      const curDesc = ev ? (state.lang === 'eu' && ev.descEu ? ev.descEu : (ev.desc || '')) : '';
+      const curCat = ev ? ev.category : 'cto';
+
+      bodyEl.innerHTML = `
+        <form onsubmit="submitEventForm(event, '${ev ? ev.id : ''}')" class="space-y-3 text-xs sm:text-sm">
+          <label class="block space-y-1">
+            <span class="font-semibold text-[var(--muted-foreground)]">Nombre de la carrera / cita</span>
+            <input id="f-ev-title" required value="${escapeHtml(curTitle)}" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)]" />
+          </label>
+          <div class="grid grid-cols-2 gap-2.5">
+            <label class="block space-y-1">
+              <span class="font-semibold text-[var(--muted-foreground)]">Fecha</span>
+              <input id="f-ev-date" type="date" required value="${ev ? ev.date : '2027-01-16'}" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)]" />
+            </label>
+            <label class="block space-y-1">
+              <span class="font-semibold text-[var(--muted-foreground)]">Categoría</span>
+              <select id="f-ev-cat" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)]">
+                <option value="cto" ${curCat === 'cto' ? 'selected' : ''}>${t('catCto')}</option>
+                <option value="copa" ${curCat === 'copa' ? 'selected' : ''}>${t('catCopa')}</option>
+                <option value="ranking" ${curCat === 'ranking' ? 'selected' : ''}>${t('catRanking')}</option>
+                <option value="propio" ${curCat === 'propio' ? 'selected' : ''}>${t('catPropio')}</option>
+                <option value="club" ${curCat === 'club' ? 'selected' : ''}>${t('catClub')}</option>
+              </select>
+            </label>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <label class="block space-y-1">
+              <span class="font-semibold text-[var(--muted-foreground)]">Modalidad (opcional)</span>
+              <input id="f-ev-mod" value="${escapeHtml(ev && ev.modality ? ev.modality : '')}" placeholder="Ej. ULTRA IND. / CLUBS" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)]" />
+            </label>
+            <label class="block space-y-1">
+              <span class="font-semibold text-[var(--muted-foreground)]">Lugar / Circuito (opcional)</span>
+              <input id="f-ev-loc" value="${escapeHtml(ev && ev.location ? ev.location : '')}" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)]" />
+            </label>
+          </div>
+          <label class="block space-y-1">
+            <span class="font-semibold text-[var(--muted-foreground)]">Descripción (opcional)</span>
+            <textarea id="f-ev-desc" rows="3" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)]">${escapeHtml(curDesc)}</textarea>
+          </label>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal('create-modal')" class="px-3.5 py-2 rounded-lg border border-[var(--border)] text-xs font-semibold">Cancelar</button>
+            <button type="submit" class="brand-btn px-4 py-2 rounded-lg text-xs font-bold">${ev ? 'Guardar cambios' : 'Guardar'}</button>
+          </div>
+        </form>
+      `;
+      document.getElementById('create-modal').classList.remove('hidden');
+    }
+
+    function openNewsFormModal(editId) {
+      const n = editId ? state.news.find(x => x.id === editId) : null;
+      const titleEl = document.getElementById('create-modal-title');
+      const bodyEl = document.getElementById('create-modal-body');
+
+      titleEl.textContent = n ? '✏️ ' + t('editBtn') : '📢 ' + t('btnNewNews');
+      const curTitle = n ? (state.lang === 'eu' && n.titleEu ? n.titleEu : n.title) : '';
+      const curBody = n ? (state.lang === 'eu' && n.bodyEu ? n.bodyEu : n.body) : '';
+      const curCat = n ? n.category : 'urgent';
+
+      bodyEl.innerHTML = `
+        <form onsubmit="submitNewsForm(event, '${n ? n.id : ''}')" class="space-y-3 text-xs sm:text-sm">
+          <label class="block space-y-1">
+            <span class="font-semibold text-[var(--muted-foreground)]">Titular del aviso</span>
+            <input id="f-n-title" required value="${escapeHtml(curTitle)}" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)]" />
+          </label>
+          <label class="block space-y-1">
+            <span class="font-semibold text-[var(--muted-foreground)]">Categoría</span>
+            <select id="f-n-cat" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)]">
+              <option value="urgent" ${curCat === 'urgent' ? 'selected' : ''}>${t('newsUrgent')}</option>
+              <option value="sport" ${curCat === 'sport' ? 'selected' : ''}>${t('newsSport')}</option>
+              <option value="club" ${curCat === 'club' ? 'selected' : ''}>${t('newsClub')}</option>
+            </select>
+          </label>
+          <label class="block space-y-1">
+            <span class="font-semibold text-[var(--muted-foreground)]">Contenido</span>
+            <textarea id="f-n-body" required rows="4" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)]">${escapeHtml(curBody)}</textarea>
+          </label>
+          <label class="flex items-center gap-1.5 text-xs"><input id="f-n-pin" type="checkbox" ${n && n.pinned ? 'checked' : ''} class="accent-[#EA580C]" /> Fijar arriba</label>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal('create-modal')" class="px-3.5 py-2 rounded-lg border border-[var(--border)] text-xs font-semibold">Cancelar</button>
+            <button type="submit" class="brand-btn px-4 py-2 rounded-lg text-xs font-bold">${n ? 'Guardar cambios' : 'Publicar'}</button>
+          </div>
+        </form>
+      `;
+      document.getElementById('create-modal').classList.remove('hidden');
+    }
+
+    function submitEventForm(e, editId) {
+      e.preventDefault();
+      const titleVal = document.getElementById('f-ev-title').value.trim();
+      const dateVal = document.getElementById('f-ev-date').value;
+      const catVal = document.getElementById('f-ev-cat').value;
+      const modVal = document.getElementById('f-ev-mod').value.trim();
+      const locVal = document.getElementById('f-ev-loc').value.trim();
+      const descVal = document.getElementById('f-ev-desc').value.trim();
+
+      if (editId) {
+        const ev = state.events.find(x => x.id === editId);
+        if (ev) {
+          ev.title = titleVal;
+          ev.titleEu = titleVal;
+          ev.date = dateVal;
+          ev.category = catVal;
+          if (modVal) ev.modality = modVal; else delete ev.modality;
+          ev.location = locVal;
+          ev.desc = descVal;
+          ev.descEu = descVal;
+        }
+        showToast(state.lang === 'eu' ? 'Hitzordua eguneratuta' : 'Evento actualizado');
+      } else {
+        const newEv = {
+          id: 'ev-' + Date.now(),
+          title: titleVal,
+          titleEu: titleVal,
+          date: dateVal,
+          category: catVal,
+          location: locVal,
+          desc: descVal,
+          descEu: descVal,
+          runners: []
+        };
+        if (modVal) newEv.modality = modVal;
+        state.events.push(newEv);
+        showToast(state.lang === 'eu' ? 'Hitzordua gehituta' : 'Fecha añadida al calendario');
+      }
+      saveState();
+      closeModal('create-modal');
+      renderAll();
+    }
+
+    function submitNewsForm(e, editId) {
+      e.preventDefault();
+      const titleVal = document.getElementById('f-n-title').value.trim();
+      const catVal = document.getElementById('f-n-cat').value;
+      const bodyVal = document.getElementById('f-n-body').value.trim();
+      const pinVal = document.getElementById('f-n-pin').checked;
+
+      if (editId) {
+        const n = state.news.find(x => x.id === editId);
+        if (n) {
+          n.title = titleVal;
+          n.titleEu = titleVal;
+          n.category = catVal;
+          n.body = bodyVal;
+          n.bodyEu = bodyVal;
+          n.pinned = pinVal;
+        }
+        showToast(state.lang === 'eu' ? 'Oharra eguneratuta' : 'Aviso actualizado');
+      } else {
+        state.news.unshift({
+          id: 'n-' + Date.now(),
+          date: new Date().toISOString().slice(0, 10),
+          author: 'Goiztiarrak MLT',
+          category: catVal,
+          pinned: pinVal,
+          title: titleVal,
+          titleEu: titleVal,
+          body: bodyVal,
+          bodyEu: bodyVal,
+          likes: 0,
+          likedByMe: false,
+          comments: []
+        });
+        showToast(state.lang === 'eu' ? 'Oharra argitaratuta' : 'Aviso publicado');
+      }
+      saveState();
+      closeModal('create-modal');
+      renderAll();
+    }
+
+    // =========================================================================
+    // HELPERS
+    // =========================================================================
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+    function closeModalOnBackdrop(e, id) { if (e.target.id === id) closeModal(id); }
+    function parseDate(iso) { const [y, m, d] = iso.split('-').map(Number); return { year: y, month: m - 1, day: d }; }
+    function fmtEur(n) { return n.toFixed(2).replace('.', ',') + ' €'; }
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function renderAll() {
+      applyTheme();
+      applyStaticI18n();
+      renderHeroNext();
+      renderCalendar();
+      renderNews();
+      calcLicense();
+    }
+
+    checkIosInstallHint();
+    renderAll();
+  </script>
+</body>
+</html>
