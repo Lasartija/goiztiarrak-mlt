@@ -188,6 +188,10 @@
             <span>🪪</span>
             <span data-i18n="tabLicenses">Licencias 2027</span>
           </button>
+          <button onclick="setTab('sponsor')" id="tab-sponsor" role="tab" class="px-3.5 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-1.5">
+            <span>🤝</span>
+            <span data-i18n="tabSponsor">Patrocinador</span>
+          </button>
         </div>
 
         <div id="admin-bar-actions" class="hidden shrink-0">
@@ -376,10 +380,119 @@
             </div>
 
             <!-- Official Sponsor Card: AyerdiOreja -->
-            <div class="rounded-xl p-4 space-y-1 shadow-sm" style="background-color: #26557D; color: #FFFBF8;">
-              <div class="text-xs uppercase tracking-wider opacity-80 font-semibold" data-i18n="sponsorLabel">Patrocinador Oficial</div>
+            <button onclick="setTab('sponsor')" class="w-full text-left rounded-xl p-4 space-y-1 shadow-sm hover:opacity-95 transition" style="background-color: #26557D; color: #FFFBF8;">
+              <div class="flex items-center justify-between gap-2">
+                <div class="text-xs uppercase tracking-wider opacity-80 font-semibold" data-i18n="sponsorLabel">Patrocinador Oficial</div>
+                <span class="text-xs font-bold opacity-90">→</span>
+              </div>
               <div class="text-lg font-serif font-bold tracking-tight">AyerdiOreja</div>
               <div class="text-xs tracking-widest opacity-90">FISIOTERAPIA &amp; OSTEOPATÍA</div>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- TAB 4: PATROCINADOR OFICIAL (AYERDIOREJA)                 -->
+      <!-- ========================================================= -->
+      <section id="view-sponsor" class="hidden space-y-4 fade-in">
+        <!-- Brand Hero Banner (Official Colors #26557D / #FFFBF8) -->
+        <div class="rounded-2xl p-5 sm:p-7 shadow-md space-y-4" style="background: linear-gradient(135deg, #26557D 0%, #1B3E5C 100%); color: #FFFBF8;">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="space-y-1">
+              <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-white/15" data-i18n="sponsorLabel">Patrocinador Oficial</span>
+              <h3 class="text-2xl sm:text-3xl font-serif font-bold tracking-tight">AyerdiOreja</h3>
+              <p class="text-xs sm:text-sm tracking-[0.18em] uppercase opacity-90">FISIOTERAPIA &amp; OSTEOPATÍA</p>
+            </div>
+            <span class="px-3 py-1 rounded-full text-xs font-bold bg-white/15">📍 Lekunberri</span>
+          </div>
+
+          <p class="text-xs sm:text-sm leading-relaxed opacity-95 max-w-2xl" data-i18n="sponsorIntro">
+            Clínica de fisioterapia deportiva y osteopatía estructural en Lekunberri, especializada en el tratamiento del dolor y la readaptación de deportistas. Equipo con experiencia en el deporte profesional (CA Osasuna, Deportivo Alavés y Girona FC).
+          </p>
+
+          <!-- 1-Tap Contact Action Buttons -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+            <a href="tel:+34609536002" class="px-3 py-2.5 rounded-xl bg-white text-[#26557D] hover:bg-white/90 text-xs font-extrabold text-center shadow-sm transition">
+              📞 <span data-i18n="sponsorCall">Llamar</span> · 609 536 002
+            </a>
+            <a href="https://wa.me/34609536002" target="_blank" rel="noopener noreferrer" class="px-3 py-2.5 rounded-xl bg-[#25D366] text-white hover:opacity-95 text-xs font-extrabold text-center shadow-sm transition">
+              💬 WhatsApp
+            </a>
+            <a href="https://ayerdioreja.com/" target="_blank" rel="noopener noreferrer" class="px-3 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/25 text-xs font-bold text-center transition">
+              🌐 <span data-i18n="sponsorWeb">Web oficial</span>
+            </a>
+            <a href="mailto:ayerdioreja@gmail.com" class="px-3 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/25 text-xs font-bold text-center transition">
+              ✉️ Email
+            </a>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <!-- Left: Services & Team -->
+          <div class="lg:col-span-7 space-y-4">
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+              <h4 class="text-sm sm:text-base font-extrabold" data-i18n="sponsorServicesTitle">Tratamientos especializados para corredores</h4>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                <div class="rounded-lg border border-[var(--border)] bg-[var(--background)] p-3 space-y-0.5">
+                  <div class="font-bold text-[var(--foreground)]" data-i18n="srv1Title">🩺 Valoración y Ecografía</div>
+                  <div class="text-[var(--muted-foreground)]" data-i18n="srv1Desc">Diagnóstico preciso de lesiones musculoesqueléticas.</div>
+                </div>
+                <div class="rounded-lg border border-[var(--border)] bg-[var(--background)] p-3 space-y-0.5">
+                  <div class="font-bold text-[var(--foreground)]" data-i18n="srv2Title">🤲 Terapia Manual y Osteopatía</div>
+                  <div class="text-[var(--muted-foreground)]" data-i18n="srv2Desc">Osteopatía estructural, movilización y descarga muscular.</div>
+                </div>
+                <div class="rounded-lg border border-[var(--border)] bg-[var(--background)] p-3 space-y-0.5">
+                  <div class="font-bold text-[var(--foreground)]" data-i18n="srv3Title">🎯 Fisioterapia Invasiva</div>
+                  <div class="text-[var(--muted-foreground)]" data-i18n="srv3Desc">Punción seca y electrólisis (fascitis, Aquiles, rotuliano).</div>
+                </div>
+                <div class="rounded-lg border border-[var(--border)] bg-[var(--background)] p-3 space-y-0.5">
+                  <div class="font-bold text-[var(--foreground)]" data-i18n="srv4Title">⚡ INDIBA Center y Game Ready</div>
+                  <div class="text-[var(--muted-foreground)]" data-i18n="srv4Desc">Recuperación acelerada, crioterapia compresiva y vendajes.</div>
+                </div>
+              </div>
+              <p class="text-xs text-[var(--muted-foreground)] pt-1" data-i18n="sponsorPlazaola">
+                🏊‍♂️ Acuerdo con <strong>Plazaola Kirolgunea</strong> para sesiones de rehabilitación y readaptación deportiva en gimnasio y piscina.
+              </p>
+            </div>
+
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-2">
+              <h4 class="text-sm sm:text-base font-extrabold" data-i18n="sponsorTeamTitle">El equipo</h4>
+              <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed" data-i18n="sponsorTeamDesc">
+                Dirigida por <strong>Andoni Ayerdi Olascoaga</strong> y <strong>Borja Oreja Garralda</strong>, fisioterapeutas especializados en deporte, osteopatía estructural y readaptación física tras su paso por clubes de Primera División.
+              </p>
+            </div>
+          </div>
+
+          <!-- Right: Location, Hours & Direct Info -->
+          <div class="lg:col-span-5 space-y-4">
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+              <h4 class="text-sm sm:text-base font-extrabold" data-i18n="sponsorWhereTitle">Ubicación y horario</h4>
+              <div class="space-y-2.5 text-xs">
+                <div class="rounded-lg border border-[var(--border)] bg-[var(--background)] p-3 space-y-1">
+                  <div class="font-bold text-[var(--muted-foreground)]" data-i18n="sponsorAddrLabel">Dirección</div>
+                  <div class="font-semibold text-[var(--foreground)]">Iturritak kalea 7, 31870 Lekunberri (Navarra)</div>
+                  <div class="pt-1.5">
+                    <a href="https://www.google.com/maps/search/?api=1&query=AyerdiOreja+Fisioterapia+Iturritak+Kalea+7+Lekunberri" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-bold text-white transition" style="background-color: #26557D;">
+                      📍 <span data-i18n="sponsorMaps">Cómo llegar (Google Maps)</span>
+                    </a>
+                  </div>
+                </div>
+
+                <div class="rounded-lg border border-[var(--border)] bg-[var(--background)] p-3 space-y-1">
+                  <div class="font-bold text-[var(--muted-foreground)]" data-i18n="sponsorHoursLabel">Horario habitual</div>
+                  <div class="flex justify-between gap-2"><span data-i18n="sponsorMonThu">Lunes a Jueves</span><strong class="text-[var(--foreground)] tabular-nums">08:30–13:00 · 15:00–19:00</strong></div>
+                  <div class="flex justify-between gap-2"><span data-i18n="sponsorFri">Viernes</span><strong class="text-[var(--foreground)] tabular-nums">08:00–14:00</strong></div>
+                  <div class="flex justify-between gap-2 text-[var(--muted-foreground)]"><span data-i18n="sponsorWeekend">Sábado y Domingo</span><span data-i18n="sponsorClosed">Cerrado</span></div>
+                </div>
+
+                <div class="rounded-lg border border-[var(--border)] bg-[var(--background)] p-3 space-y-1">
+                  <div class="font-bold text-[var(--muted-foreground)]" data-i18n="sponsorContactLabel">Contacto directo</div>
+                  <div>📞 <a href="tel:+34609536002" class="font-bold text-[#EA580C] hover:underline">+34 609 536 002</a></div>
+                  <div>✉️ <a href="mailto:ayerdioreja@gmail.com" class="font-bold text-[#EA580C] hover:underline">ayerdioreja@gmail.com</a></div>
+                  <div>🌐 <a href="https://ayerdioreja.com/" target="_blank" rel="noopener noreferrer" class="font-bold text-[#EA580C] hover:underline">ayerdioreja.com</a></div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -388,20 +501,24 @@
   </div>
 
   <!-- MOBILE NATIVE-STYLE BOTTOM TAB BAR -->
-  <nav class="sm:hidden fixed bottom-0 left-0 right-0 z-30 bg-[var(--card)] border-t border-[var(--border)] px-2 pt-1.5 bottom-nav shadow-lg" role="tablist">
-    <div class="grid grid-cols-3 gap-1">
-      <button onclick="setTab('calendar')" id="mob-tab-calendar" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-xs font-semibold transition">
+  <nav class="sm:hidden fixed bottom-0 left-0 right-0 z-30 bg-[var(--card)] border-t border-[var(--border)] px-1.5 pt-1.5 bottom-nav shadow-lg" role="tablist">
+    <div class="grid grid-cols-4 gap-1">
+      <button onclick="setTab('calendar')" id="mob-tab-calendar" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-semibold transition">
         <span class="text-base leading-none">📅</span>
         <span class="mt-1" data-i18n="tabCalendar">Calendario</span>
       </button>
-      <button onclick="setTab('news')" id="mob-tab-news" class="relative flex flex-col items-center justify-center py-1.5 rounded-xl text-xs font-semibold transition">
+      <button onclick="setTab('news')" id="mob-tab-news" class="relative flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-semibold transition">
         <span class="text-base leading-none">📢</span>
         <span class="mt-1" data-i18n="tabNewsShort">Avisos</span>
-        <span id="mob-badge-pinned" class="hidden absolute top-1 right-6 w-2 h-2 rounded-full bg-[#EA580C]"></span>
+        <span id="mob-badge-pinned" class="hidden absolute top-1 right-4 w-2 h-2 rounded-full bg-[#EA580C]"></span>
       </button>
-      <button onclick="setTab('licenses')" id="mob-tab-licenses" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-xs font-semibold transition">
+      <button onclick="setTab('licenses')" id="mob-tab-licenses" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-semibold transition">
         <span class="text-base leading-none">🪪</span>
         <span class="mt-1" data-i18n="tabLicensesShort">Licencias</span>
+      </button>
+      <button onclick="setTab('sponsor')" id="mob-tab-sponsor" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-semibold transition">
+        <span class="text-base leading-none">🤝</span>
+        <span class="mt-1" data-i18n="tabSponsorShort">Patrocinador</span>
       </button>
     </div>
   </nav>
@@ -519,6 +636,32 @@
         licOpenLabel: 'Licencias 2027:',
         licOpenVal: 'Se abren el 15 de diciembre de 2026.',
         sponsorLabel: 'Patrocinador Oficial',
+        tabSponsor: 'Patrocinador',
+        tabSponsorShort: 'Patrocinador',
+        sponsorIntro: 'Clínica de fisioterapia deportiva y osteopatía estructural en Lekunberri, especializada en el tratamiento del dolor y la readaptación de deportistas. Equipo con experiencia en el deporte profesional (CA Osasuna, Deportivo Alavés y Girona FC).',
+        sponsorCall: 'Llamar',
+        sponsorWeb: 'Web oficial',
+        sponsorServicesTitle: 'Tratamientos especializados para corredores',
+        srv1Title: '🩺 Valoración y Ecografía',
+        srv1Desc: 'Diagnóstico preciso de lesiones musculoesqueléticas.',
+        srv2Title: '🤲 Terapia Manual y Osteopatía',
+        srv2Desc: 'Osteopatía estructural, movilización y descarga muscular.',
+        srv3Title: '🎯 Fisioterapia Invasiva',
+        srv3Desc: 'Punción seca y electrólisis (fascitis, Aquiles, rotuliano).',
+        srv4Title: '⚡ INDIBA Center y Game Ready',
+        srv4Desc: 'Recuperación acelerada, crioterapia compresiva y vendajes.',
+        sponsorPlazaola: '🏊‍♂️ Acuerdo con Plazaola Kirolgunea para sesiones de rehabilitación y readaptación deportiva en gimnasio y piscina.',
+        sponsorTeamTitle: 'El equipo',
+        sponsorTeamDesc: 'Dirigida por Andoni Ayerdi Olascoaga y Borja Oreja Garralda, fisioterapeutas especializados en deporte, osteopatía estructural y readaptación física tras su paso por clubes de Primera División.',
+        sponsorWhereTitle: 'Ubicación y horario',
+        sponsorAddrLabel: 'Dirección',
+        sponsorMaps: 'Cómo llegar (Google Maps)',
+        sponsorHoursLabel: 'Horario habitual',
+        sponsorMonThu: 'Lunes a Jueves',
+        sponsorFri: 'Viernes',
+        sponsorWeekend: 'Sábado y Domingo',
+        sponsorClosed: 'Cerrado',
+        sponsorContactLabel: 'Contacto directo',
         weekdays: ['L', 'M', 'X', 'J', 'V', 'S', 'D'],
         months: ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'],
         monthsShort: ['ENE','FEB','MAR','ABR','MAY','JUN','JUL','AGO','SEP','OCT','NOV','DIC'],
@@ -580,6 +723,32 @@
         licOpenLabel: '2027ko lizentziak:',
         licOpenVal: '2026ko abenduaren 15ean irekitzen dira.',
         sponsorLabel: 'Babesle Ofiziala',
+        tabSponsor: 'Babeslea',
+        tabSponsorShort: 'Babeslea',
+        sponsorIntro: 'Kirol fisioterapia eta osteopatia estrukturaleko klinika Lekunberrin, minaren tratamenduan eta kirolarien berregokitzapenean espezializatua. Goi mailako kirolean eskarmentudun taldea (CA Osasuna, Deportivo Alavés eta Girona FC).',
+        sponsorCall: 'Deitu',
+        sponsorWeb: 'Web ofiziala',
+        sponsorServicesTitle: 'Korrikalarientzako tratamendu espezializatuak',
+        srv1Title: '🩺 Balorazioa eta Ekografia',
+        srv1Desc: 'Lesio muskuloeskeletikoen diagnostiko zehatza.',
+        srv2Title: '🤲 Eskuzko Terapia eta Osteopatia',
+        srv2Desc: 'Osteopatia estrukturala, mobilizazioa eta deskarga.',
+        srv3Title: '🎯 Fisioterapia Inbasiboa',
+        srv3Desc: 'Ziztada lehorra eta elektrolisia (faszitisa, Akiles, errotula).',
+        srv4Title: '⚡ INDIBA Center eta Game Ready',
+        srv4Desc: 'Errekuperazio azkarra, krioterapia eta bendajeak.',
+        sponsorPlazaola: '🏊‍♂️ Plazaola Kirolgunearekin hitzarmena errehabilitazio eta kirol berregokitzapen saioetarako (gimnasioa eta igerilekua).',
+        sponsorTeamTitle: 'Taldea',
+        sponsorTeamDesc: 'Andoni Ayerdi Olascoaga eta Borja Oreja Garraldak zuzendua, kirol fisioterapian, osteopatia estrukturalean eta berregokitzapenean adituak Lehen Mailako klubetan aritu ondoren.',
+        sponsorWhereTitle: 'Kokapena eta ordutegia',
+        sponsorAddrLabel: 'Helbidea',
+        sponsorMaps: 'Nola iritsi (Google Maps)',
+        sponsorHoursLabel: 'Ohiko ordutegia',
+        sponsorMonThu: 'Astelehenetik ostegunera',
+        sponsorFri: 'Ostirala',
+        sponsorWeekend: 'Larunbata eta igandea',
+        sponsorClosed: 'Itxita',
+        sponsorContactLabel: 'Harreman zuzena',
         weekdays: ['Al', 'As', 'Az', 'Og', 'Or', 'Lr', 'Ig'],
         months: ['Urtarrila','Otsaila','Martxoa','Apirila','Maiatza','Ekaina','Uztaila','Abuztua','Iraila','Urria','Azaroa','Abendua'],
         monthsShort: ['URT','OTS','MAR','API','MAI','EKA','UZT','ABU','IRA','URR','AZA','ABE'],
@@ -644,14 +813,25 @@
       {
         id: 'ev-2027-cross-betelu',
         date: '2027-01-17',
-        title: 'Cross de Betelu',
-        titleEu: 'Beteluko Krosa',
+        title: 'Araitz-Beteluko XX. Krossa (Cross de Betelu)',
+        titleEu: 'Araitz-Beteluko XX. Krossa',
         category: 'club',
         modality: 'CROSS',
         location: 'Betelu (Navarra)',
+        venue: 'Betelu (Navarra) · Org. Kirol Mankomunitatea & Araxes de Betelu',
+        mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Betelu+Navarra',
+        regUrl: 'https://inscripciones.kronoak.com/es/evento/araitz-beteluko-xx-krossa',
+        regStatus: 'Inscripciones abiertas hasta el 16 ene (12:00 h) · Mismo día 20 € (10:30–11:30)',
+        regStatusEu: 'Izen-ematea zabalik urtarrilak 16 arte (12:00) · Egunean bertan 20 € (10:30–11:30)',
+        routes: [
+          { name: 'Individual', distance: '7,7 km', startTime: '12:00 h', price: '15 €' },
+          { name: 'Relevos (pareja mixta/fem.)', distance: '3,1 + 4,6 km', startTime: '12:00 h', price: '20 €/par.' },
+          { name: 'Erronka Hirukoitza (3 crosses)', distance: 'Betelu · Lekunberri · Leitza', price: '40 €' },
+          { name: 'Carrera infantil', distance: 'Por edades', startTime: '10:30 h', price: 'Gratis' }
+        ],
         runners: [],
-        desc: 'Cross de Betelu · Temporada 2027.',
-        descEu: 'Beteluko Krosa · 2027 denboraldia.'
+        desc: 'XX edición del Cross de Araitz-Betelu organizado por la Mancomunidad de Deportes (Araitz, Areso, Betelu, Larraun y Lekunberri) y Araxes de Betelu. Incluye modalidad individual (7,7 km), relevos (al menos una mujer en la pareja), carrera infantil gratuita (10:30 h) y el reto «Erronka Hirukoitza» (Betelu, Lekunberri y Leitza por 40 €). Entrega de premios a las 13:15 h.',
+        descEu: 'Araitz-Beteluko XX. Krossa, Kirol Mankomunitateak eta Araxes elkarteak antolatua. Banakako proba (7,7 km), erreleboak (bikotean gutxienez emakume bat), haurren lasterketa doan (10:30) eta «Erronka Hirukoitza» (Betelu, Lekunberri eta Leitza 40 €-tan). Sari banaketa 13:15ean.'
       },
       {
         id: 'ev-2027-hiru-herri',
@@ -1010,7 +1190,7 @@
           const parsed = JSON.parse(raw);
           if (parsed.lang === 'es' || parsed.lang === 'eu') base.lang = parsed.lang;
           if (parsed.theme === 'dark' || parsed.theme === 'light') base.theme = parsed.theme;
-          if (['calendar', 'news', 'licenses'].includes(parsed.tab)) base.tab = parsed.tab;
+          if (['calendar', 'news', 'licenses', 'sponsor'].includes(parsed.tab)) base.tab = parsed.tab;
           if (parsed.calMode === 'list' || parsed.calMode === 'month') base.calMode = parsed.calMode;
           if (typeof parsed.calYear === 'number') base.calYear = parsed.calYear;
           if (typeof parsed.calMonth === 'number') base.calMonth = parsed.calMonth;
@@ -1127,7 +1307,7 @@
       if (adminActions) adminActions.classList.add('hidden');
       if (adminMobBtn) adminMobBtn.classList.add('hidden');
 
-      ['calendar', 'news', 'licenses'].forEach(id => {
+      ['calendar', 'news', 'licenses', 'sponsor'].forEach(id => {
         const btn = document.getElementById('tab-' + id);
         const mobBtn = document.getElementById('mob-tab-' + id);
         const view = document.getElementById('view-' + id);
@@ -1298,7 +1478,7 @@
       const isJoined = ev.runners.includes(CURRENT_USER);
       const title = state.lang === 'eu' && ev.titleEu ? ev.titleEu : ev.title;
       const routeChips = Array.isArray(ev.routes) && ev.routes.length
-        ? `<div class="flex flex-wrap gap-1 pt-0.5">${ev.routes.map(r =>
+        ? `<div class="flex flex-wrap gap-1 pt-0.5">${ev.routes.slice(0, 2).map(r =>
             `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]">🏔️ ${escapeHtml(r.distance)}${r.elevation ? ' · ' + escapeHtml(r.elevation) : ''}</span>`
           ).join('')}</div>`
         : '';
