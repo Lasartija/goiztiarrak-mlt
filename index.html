@@ -609,14 +609,26 @@
       },
       {
         id: 'ev-sansilbestrail-2026',
-        date: '2026-12-26',
-        title: 'Sansilbestrail (Cierre 2026)',
-        titleEu: 'Sansilbestrail (2026 itxiera)',
+        date: '2026-12-19',
+        title: 'Sansilbestrail NX 2026 (Zubiri)',
+        titleEu: 'Sansilbestrail NX 2026 (Zubiri)',
         category: 'copa',
-        location: 'Copa Navarra 2026',
+        location: 'Zubiri (Esteribar, Navarra)',
+        venue: 'Polideportivo Municipal de Zubiri (Esteribar, Navarra)',
+        mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Polideportivo+Municipal+de+Zubiri+Navarra',
+        webUrl: 'https://www.nafarroaxtrem.com/es/sansilbestrail-2026/',
+        regUrl: 'https://web.rockthesport.com/es/event/sansilbestrail-nx-2026',
+        regStatus: 'Inscripciones cerradas (6 dic)',
+        regStatusEu: 'Izen-ematea itxita (abe 6)',
+        trackUrl: 'https://trailruntemple.com/carreras/espana/navarra/sansilbestrail/perfil/',
+        rulesUrl: 'https://rtsfiles.blob.core.windows.net/documentos/f205b722-6fb1-4d50-adf2-165f137f75c3.pdf',
+        routes: [
+          { name: 'Trail 20K', distance: '20 km', elevation: '+1.000 m', startTime: '10:30 h', cutoff: '3h 45m', price: '29 €' },
+          { name: 'Trail Popular 8K', distance: '8 km', elevation: '+300 m', startTime: '10:45 h', cutoff: '2h 00m', price: '17 €' }
+        ],
         runners: [],
-        desc: 'Última prueba del Calendario 2026 de Carreras por Montaña de Navarra.',
-        descEu: '2026ko Nafarroako Mendi Lasterketen Egutegiko azken proba.'
+        desc: 'VII edición de la Sansilbestrail Nafarroa Xtrem que cierra el año en Zubiri (Esteribar), con salida y meta junto al Polideportivo Municipal. Dos recorridos: Trail 20K (+1.000 m D+, cortes en km 10 a 2h00 y km 16 a 3h15) y Trail Popular 8K (+300 m D+).',
+        descEu: 'Urtea ixten duen VII. Sansilbestrail Nafarroa Xtrem lasterketa Zubirin (Esteribar), irteera eta helmuga Udal Kiroldegian. Bi ibilbide: Trail 20K (+1.000 m D+) eta Trail Herrikoia 8K (+300 m D+).'
       },
       {
         id: 'ev-2027-larra-belagua',
@@ -1286,6 +1298,11 @@
       const meta = CAT_META[ev.category] || CAT_META.club;
       const isJoined = ev.runners.includes(CURRENT_USER);
       const title = state.lang === 'eu' && ev.titleEu ? ev.titleEu : ev.title;
+      const routeChips = Array.isArray(ev.routes) && ev.routes.length
+        ? `<div class="flex flex-wrap gap-1 pt-0.5">${ev.routes.map(r =>
+            `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]">🏔️ ${escapeHtml(r.distance)}${r.elevation ? ' · ' + escapeHtml(r.elevation) : ''}</span>`
+          ).join('')}</div>`
+        : '';
 
       return `
         <article onclick="openEventDetail('${ev.id}')" class="bg-[var(--card)] border border-[var(--border)] hover:border-[#EA580C]/60 rounded-xl p-4 flex flex-col justify-between gap-3 cursor-pointer transition shadow-sm">
@@ -1303,6 +1320,7 @@
               </div>
               <h3 class="text-sm sm:text-base font-extrabold leading-snug">${escapeHtml(title)}</h3>
               ${ev.location ? `<div class="text-xs text-[var(--muted-foreground)]">📍 ${escapeHtml(ev.location)}</div>` : ''}
+              ${routeChips}
             </div>
           </div>
 
@@ -1365,8 +1383,58 @@
       const d = parseDate(ev.date);
       const meta = CAT_META[ev.category] || CAT_META.club;
       const isJoined = ev.runners.includes(CURRENT_USER);
-      const title = state.lang === 'eu' && ev.titleEu ? ev.titleEu : ev.title;
-      const desc = state.lang === 'eu' && ev.descEu ? ev.descEu : ev.desc;
+      const isEu = state.lang === 'eu';
+      const title = isEu && ev.titleEu ? ev.titleEu : ev.title;
+      const desc = isEu && ev.descEu ? ev.descEu : ev.desc;
+      const regStatus = isEu && ev.regStatusEu ? ev.regStatusEu : ev.regStatus;
+
+      const routesHtml = Array.isArray(ev.routes) && ev.routes.length ? `
+        <div class="space-y-2">
+          <div class="text-xs font-extrabold uppercase tracking-wide text-[var(--muted-foreground)]">
+            ${isEu ? 'Ibilbideak eta ezaugarriak' : 'Recorridos y características'}
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            ${ev.routes.map(r => `
+              <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-3 space-y-1">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs sm:text-sm font-extrabold">${escapeHtml(r.name)}</span>
+                  ${r.price ? `<span class="px-2 py-0.5 rounded-md bg-[#EA580C]/15 text-[#EA580C] text-[11px] font-bold">${escapeHtml(r.price)}</span>` : ''}
+                </div>
+                <div class="flex flex-wrap gap-x-3 gap-y-1 text-xs text-[var(--muted-foreground)]">
+                  <span>📏 <strong class="text-[var(--foreground)]">${escapeHtml(r.distance)}</strong></span>
+                  ${r.elevation ? `<span>⛰️ <strong class="text-[var(--foreground)]">${escapeHtml(r.elevation)}</strong></span>` : ''}
+                  ${r.startTime ? `<span>⏰ ${escapeHtml(r.startTime)}</span>` : ''}
+                  ${r.cutoff ? `<span>⏱️ ${isEu ? 'Geh.' : 'Máx.'} ${escapeHtml(r.cutoff)}</span>` : ''}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      ` : '';
+
+      const venueHtml = (ev.venue || ev.mapsUrl) ? `
+        <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="min-w-0">
+            <div class="font-bold text-[var(--muted-foreground)]">${isEu ? 'Non da' : 'Dónde es'}</div>
+            <div class="font-semibold text-[var(--foreground)]">${escapeHtml(ev.venue || ev.location || '')}</div>
+          </div>
+          ${ev.mapsUrl ? `<a href="${escapeHtml(ev.mapsUrl)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:border-[#EA580C] font-bold text-xs shrink-0 transition">📍 ${isEu ? 'Nola iritsi' : 'Cómo llegar'}</a>` : ''}
+        </div>
+      ` : '';
+
+      const actionLinks = [
+        ev.regUrl ? `<a href="${escapeHtml(ev.regUrl)}" target="_blank" rel="noopener noreferrer" class="brand-btn px-3 py-2 rounded-lg text-xs font-bold text-center transition">📝 ${isEu ? 'Izen-ematea' : 'Inscripciones'}</a>` : '',
+        ev.trackUrl ? `<a href="${escapeHtml(ev.trackUrl)}" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[#EA580C] text-xs font-bold text-center transition">🗺️ ${isEu ? 'Track / Profila' : 'Ver track / perfil'}</a>` : '',
+        ev.webUrl ? `<a href="${escapeHtml(ev.webUrl)}" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[#EA580C] text-xs font-bold text-center transition">🌐 ${isEu ? 'Web ofiziala' : 'Web oficial'}</a>` : '',
+        ev.rulesUrl ? `<a href="${escapeHtml(ev.rulesUrl)}" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[#EA580C] text-xs font-bold text-center transition">📄 ${isEu ? 'Araudia' : 'Reglamento'}</a>` : ''
+      ].filter(Boolean);
+
+      const linksHtml = actionLinks.length ? `
+        <div class="space-y-2">
+          ${regStatus ? `<div class="text-xs font-semibold text-[#EA580C]">ℹ️ ${escapeHtml(regStatus)}</div>` : ''}
+          <div class="grid grid-cols-2 gap-2">${actionLinks.join('')}</div>
+        </div>
+      ` : '';
 
       document.getElementById('event-modal-body').innerHTML = `
         <div class="flex items-start justify-between gap-3">
@@ -1386,6 +1454,9 @@
         </div>
 
         ${desc ? `<p class="text-xs sm:text-sm leading-relaxed text-[var(--foreground)]">${escapeHtml(desc)}</p>` : ''}
+        ${venueHtml}
+        ${routesHtml}
+        ${linksHtml}
 
         <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[var(--border)]">
           ${state.isAdmin ? `
