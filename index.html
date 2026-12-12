@@ -112,11 +112,6 @@
           <button id="theme-toggle" onclick="toggleTheme()" title="Cambiar tema" class="w-8 h-8 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--card)] text-xs flex items-center justify-center transition">
             🌙
           </button>
-
-          <button id="role-toggle" onclick="toggleAdmin()" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--card)] text-xs font-semibold transition">
-            <span id="role-dot" class="w-2 h-2 rounded-full bg-[#00994C]"></span>
-            <span id="role-label">Socio</span>
-          </button>
         </div>
       </div>
     </header>
@@ -269,7 +264,6 @@
         <!-- Official 2027 Calendar Footnote -->
         <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-3.5 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
           <span data-i18n="calPendingNote">*Copas y Campeonatos puntuarán para Ranking (Calendario FNDME 2027).</span>
-          <button onclick="if(!state.isAdmin) toggleAdmin(); openCreateModal();" class="font-bold text-[#EA580C] hover:underline" data-i18n="calAddShortcut">+ Añadir fecha</button>
         </div>
       </section>
 
@@ -637,6 +631,18 @@
         descEu: '2027ko Nafarroako Txapelketa · Snow modalitatea. Rankingerako puntuagarria.'
       },
       {
+        id: 'ev-2027-cross-betelu',
+        date: '2027-01-17',
+        title: 'Cross de Betelu',
+        titleEu: 'Beteluko Krosa',
+        category: 'club',
+        modality: 'CROSS',
+        location: 'Betelu (Navarra)',
+        runners: [],
+        desc: 'Cross de Betelu · Temporada 2027.',
+        descEu: 'Beteluko Krosa · 2027 denboraldia.'
+      },
+      {
         id: 'ev-2027-hiru-herri',
         date: '2027-02-14',
         title: 'Hiru Herri',
@@ -657,6 +663,18 @@
         runners: [],
         desc: 'Prueba puntuable para el Ranking 2027 de Carreras por Montaña de Navarra.',
         descEu: '2027ko Nafarroako Mendi Lasterketen Rankingerako proba puntuagarria.'
+      },
+      {
+        id: 'ev-2027-cross-lekunberri',
+        date: '2027-03-14',
+        title: 'Cross de Lekunberri',
+        titleEu: 'Lekunberriko Krosa',
+        category: 'club',
+        modality: 'CROSS',
+        location: 'Lekunberri (Navarra)',
+        runners: [],
+        desc: 'Cross de Lekunberri · Temporada 2027.',
+        descEu: 'Lekunberriko Krosa · 2027 denboraldia.'
       },
       {
         id: 'ev-2027-jurramendi',
@@ -956,20 +974,11 @@
     // =========================================================================
     // STATE & THEME
     // =========================================================================
-    const STORAGE_KEY = 'goiztiarrak_mlt_pwa_v1';
+    const STORAGE_KEY = 'goiztiarrak_mlt_prefs_v2';
 
     function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          parsed.onlyMine = false;
-          parsed.calFilter = 'all';
-          return parsed;
-        }
-      } catch (e) {}
       const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-      return {
+      const base = {
         lang: 'es',
         theme: prefersDark ? 'dark' : 'light',
         isAdmin: false,
@@ -984,12 +993,55 @@
         events: structuredClone(DEFAULT_EVENTS),
         news: structuredClone(DEFAULT_NEWS)
       };
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('goiztiarrak_mlt_pwa_v1');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed.lang === 'es' || parsed.lang === 'eu') base.lang = parsed.lang;
+          if (parsed.theme === 'dark' || parsed.theme === 'light') base.theme = parsed.theme;
+          if (['calendar', 'news', 'licenses'].includes(parsed.tab)) base.tab = parsed.tab;
+          if (parsed.calMode === 'list' || parsed.calMode === 'month') base.calMode = parsed.calMode;
+          if (typeof parsed.calYear === 'number') base.calYear = parsed.calYear;
+          if (typeof parsed.calMonth === 'number') base.calMonth = parsed.calMonth;
+          if (typeof parsed.selectedDay === 'string') base.selectedDay = parsed.selectedDay;
+          if (['all', 'urgent', 'sport', 'club'].includes(parsed.newsFilter)) base.newsFilter = parsed.newsFilter;
+
+          const joinedIds = Array.isArray(parsed.joinedEventIds)
+            ? parsed.joinedEventIds
+            : (Array.isArray(parsed.events) ? parsed.events.filter(e => Array.isArray(e.runners) && e.runners.includes(CURRENT_USER)).map(e => e.id) : []);
+          base.events.forEach(ev => {
+            if (joinedIds.includes(ev.id) && !ev.runners.includes(CURRENT_USER)) ev.runners.push(CURRENT_USER);
+          });
+
+          const likedIds = Array.isArray(parsed.likedNewsIds)
+            ? parsed.likedNewsIds
+            : (Array.isArray(parsed.news) ? parsed.news.filter(n => n.likedByMe).map(n => n.id) : []);
+          base.news.forEach(n => {
+            if (likedIds.includes(n.id)) { n.likedByMe = true; n.likes += 1; }
+          });
+        }
+      } catch (e) {}
+      return base;
     }
 
     let state = loadState();
 
     function saveState() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      try {
+        const prefs = {
+          lang: state.lang,
+          theme: state.theme,
+          tab: state.tab,
+          calMode: state.calMode,
+          calYear: state.calYear,
+          calMonth: state.calMonth,
+          selectedDay: state.selectedDay,
+          newsFilter: state.newsFilter,
+          joinedEventIds: state.events.filter(e => e.runners.includes(CURRENT_USER)).map(e => e.id),
+          likedNewsIds: state.news.filter(n => n.likedByMe).map(n => n.id)
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs));
+      } catch (e) {}
     }
 
     function applyTheme() {
@@ -1022,12 +1074,7 @@
     function setLang(lang) { state.lang = lang; saveState(); renderAll(); }
 
     function toggleAdmin() {
-      state.isAdmin = !state.isAdmin;
-      saveState();
-      renderAll();
-      showToast(state.isAdmin
-        ? (state.lang === 'eu' ? 'Zuzendaritza modua aktibatuta' : 'Modo Junta activado')
-        : (state.lang === 'eu' ? 'Bazkide ikuspegia' : 'Vista de Socio'));
+      state.isAdmin = false;
     }
 
     function setTab(tab) {
@@ -1058,24 +1105,16 @@
         ? 'px-2 py-1 rounded-md transition tab-active'
         : 'px-2 py-1 rounded-md transition text-[var(--muted-foreground)]';
 
-      document.getElementById('role-label').textContent = state.isAdmin ? t('roleAdmin') : t('roleMember');
-      document.getElementById('role-dot').style.backgroundColor = state.isAdmin ? '#EA580C' : '#00994C';
-      document.getElementById('admin-banner').classList.toggle('hidden', !state.isAdmin);
-
+      const roleLabel = document.getElementById('role-label');
+      const roleDot = document.getElementById('role-dot');
+      if (roleLabel) roleLabel.textContent = t('roleMember');
+      if (roleDot) roleDot.style.backgroundColor = '#00994C';
+      const adminBanner = document.getElementById('admin-banner');
+      if (adminBanner) adminBanner.classList.add('hidden');
       const adminActions = document.getElementById('admin-bar-actions');
-      const adminCta = document.getElementById('admin-cta-text');
-      const adminCtaMob = document.getElementById('admin-cta-mobile');
       const adminMobBtn = document.getElementById('admin-mobile-create');
-      if (state.isAdmin && state.tab !== 'licenses') {
-        const label = state.tab === 'calendar' ? t('btnNewEvent') : t('btnNewNews');
-        adminActions.classList.remove('hidden');
-        adminMobBtn.classList.remove('hidden');
-        adminCta.textContent = label;
-        adminCtaMob.textContent = label;
-      } else {
-        adminActions.classList.add('hidden');
-        adminMobBtn.classList.add('hidden');
-      }
+      if (adminActions) adminActions.classList.add('hidden');
+      if (adminMobBtn) adminMobBtn.classList.add('hidden');
 
       ['calendar', 'news', 'licenses'].forEach(id => {
         const btn = document.getElementById('tab-' + id);
