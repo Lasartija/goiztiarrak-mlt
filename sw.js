@@ -1,13 +1,13 @@
-const CACHE_NAME = 'goiztiarrak-mlt-v4';
+const CACHE_NAME = 'goiztiarrak-mlt-v5';
 const ASSETS = [
   './',
   './index.html',
-  './manifest.json?v=3',
-  './icons/icon-192.png?v=3',
-  './icons/icon-512.png?v=3',
-  './icons/icon-maskable-192.png?v=3',
-  './icons/icon-maskable-512.png?v=3',
-  './icons/apple-touch-icon.png?v=3'
+  './manifest.json?v=5',
+  './icons/icon-192.png?v=5',
+  './icons/icon-512.png?v=5',
+  './icons/icon-maskable-192.png?v=5',
+  './icons/icon-maskable-512.png?v=5',
+  './icons/apple-touch-icon.png?v=5'
 ];
 
 self.addEventListener('install', (event) => {
