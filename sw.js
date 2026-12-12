@@ -1,10 +1,13 @@
-const CACHE_NAME = 'goiztiarrak-mlt-v2';
+const CACHE_NAME = 'goiztiarrak-mlt-v3';
 const ASSETS = [
   './',
   './index.html',
-  './manifest.json',
-  './icons/icon-192.png',
-  './icons/icon-512.png'
+  './manifest.json?v=3',
+  './icons/icon-192.png?v=3',
+  './icons/icon-512.png?v=3',
+  './icons/icon-maskable-192.png?v=3',
+  './icons/icon-maskable-512.png?v=3',
+  './icons/apple-touch-icon.png?v=3'
 ];
 
 self.addEventListener('install', (event) => {

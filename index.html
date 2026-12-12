@@ -7,13 +7,13 @@
   <meta name="description" content="Aplicación del club Goiztiarrak Mendi Lasterkari Taldea: calendario oficial de carreras por montaña, avisos internos y calculadora de licencias 2027." />
 
   <!-- PWA Metadata -->
-  <link rel="manifest" href="./manifest.json" />
+  <link rel="manifest" href="./manifest.json?v=3" />
   <meta name="theme-color" content="#EA580C" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Goiztiarrak" />
-  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
-  <link rel="icon" type="image/png" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=3" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=3" />
 
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
@@ -77,21 +77,9 @@
     <!-- STICKY TOP APP BAR -->
     <header class="sticky top-0 z-30 bg-[var(--card)] border-b border-[var(--border)] px-3 sm:px-6 py-2.5">
       <div class="flex items-center justify-between gap-2 min-w-0">
-        <!-- Official Simple Emblem Lockup (inline SVG, never breaks) -->
+        <!-- Official Brand Lockup -->
         <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-10 h-10 rounded-xl dawn-hero shrink-0 shadow-sm border border-black/10 overflow-hidden flex items-center justify-center">
-            <svg viewBox="0 0 64 64" class="w-full h-full" aria-hidden="true">
-              <circle cx="25" cy="18" r="7.2" fill="#FDE047"/>
-              <polygon points="8,29 21,14 31.5,24 42,12.5 56,29" fill="#141517" opacity="0.16"/>
-              <path d="M8 29 L21 14 L31.5 24 L42 12.5 L56 29" fill="none" stroke="#141517" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
-              <g fill="#141517">
-                <circle cx="21.5" cy="33.5" r="2.2"/><path d="M20.4 36.4 L18 43.3 L20.2 44.3 L22.5 39.8 L24.6 44.3 L26.5 43.3 L23.5 36.4 Z"/>
-                <circle cx="32" cy="32.2" r="2.4"/><path d="M30.9 35.3 L28.4 42.6 L30.6 43.6 L33 38.9 L35.2 43.6 L37.3 42.6 L34.2 35.3 Z"/>
-                <circle cx="42.5" cy="33.5" r="2.2"/><path d="M41.4 36.4 L39 43.3 L41.2 44.3 L43.5 39.8 L45.6 44.3 L47.5 43.3 L44.5 36.4 Z"/>
-              </g>
-              <path d="M0 49.5 Q16 46.5 32 49.5 T64 49.5 L64 64 L0 64 Z" fill="#141517"/>
-            </svg>
-          </div>
+          <img src="./icons/icon-192.png?v=3" alt="Goiztiarrak MLT" class="w-10 h-10 rounded-xl shrink-0 object-cover shadow-sm border border-black/10" />
           <div class="min-w-0">
             <h1 class="text-sm sm:text-base font-extrabold tracking-tight leading-tight truncate">GOIZTIARRAK MLT</h1>
             <p class="text-xs text-[var(--muted-foreground)] truncate" data-i18n="clubSubtitle">Mendi Lasterkari Taldea</p>
@@ -149,19 +137,7 @@
       </svg>
 
       <div class="relative z-10 flex flex-col items-center gap-2 max-w-lg mx-auto">
-        <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl dawn-hero shadow-md border-2 border-white/80 overflow-hidden flex items-center justify-center">
-          <svg viewBox="0 0 64 64" class="w-full h-full" aria-hidden="true">
-            <circle cx="25" cy="18" r="7.2" fill="#FDE047"/>
-            <polygon points="8,29 21,14 31.5,24 42,12.5 56,29" fill="#141517" opacity="0.16"/>
-            <path d="M8 29 L21 14 L31.5 24 L42 12.5 L56 29" fill="none" stroke="#141517" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
-            <g fill="#141517">
-              <circle cx="21.5" cy="33.5" r="2.2"/><path d="M20.4 36.4 L18 43.3 L20.2 44.3 L22.5 39.8 L24.6 44.3 L26.5 43.3 L23.5 36.4 Z"/>
-              <circle cx="32" cy="32.2" r="2.4"/><path d="M30.9 35.3 L28.4 42.6 L30.6 43.6 L33 38.9 L35.2 43.6 L37.3 42.6 L34.2 35.3 Z"/>
-              <circle cx="42.5" cy="33.5" r="2.2"/><path d="M41.4 36.4 L39 43.3 L41.2 44.3 L43.5 39.8 L45.6 44.3 L47.5 43.3 L44.5 36.4 Z"/>
-            </g>
-            <path d="M0 49.5 Q16 46.5 32 49.5 T64 49.5 L64 64 L0 64 Z" fill="#141517"/>
-          </svg>
-        </div>
+        <img src="./icons/icon-512.png?v=3" alt="Goiztiarrak MLT" class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl shadow-md border-2 border-white/85 object-cover" />
         <div class="space-y-0.5">
           <h2 class="text-xl sm:text-2xl font-black tracking-tight leading-tight drop-shadow-sm" data-i18n="heroTitle">
             Goiztiarrak MLT
