@@ -1,4 +1,4 @@
-const CACHE_NAME = 'goiztiarrak-mlt-v3';
+const CACHE_NAME = 'goiztiarrak-mlt-v4';
 const ASSETS = [
   './',
   './index.html',
@@ -35,6 +35,12 @@ self.addEventListener('fetch', (event) => {
         }
         return res;
       })
-      .catch(() => caches.match(event.request).then((cached) => cached || caches.match('./index.html')))
+      .catch(() =>
+        caches.match(event.request).then((cached) => {
+          if (cached) return cached;
+          if (event.request.mode === 'navigate') return caches.match('./index.html');
+          return caches.match(event.request, { ignoreSearch: true });
+        })
+      )
   );
 });
