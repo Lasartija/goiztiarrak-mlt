@@ -112,6 +112,11 @@
           <button id="theme-toggle" onclick="toggleTheme()" title="Cambiar tema" class="w-8 h-8 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--card)] text-xs flex items-center justify-center transition">
             🌙
           </button>
+
+          <button id="user-name-btn" onclick="openUserModal()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[#EA580C] text-xs font-bold transition max-w-[105px] sm:max-w-[160px]">
+            <span>👤</span>
+            <span id="user-name-label" class="truncate">Entrar</span>
+          </button>
         </div>
       </div>
     </header>
@@ -573,6 +578,26 @@
         <button onclick="closeModal('create-modal')" class="px-2 py-1 rounded-lg text-sm text-[var(--muted-foreground)] hover:text-[var(--foreground)]">✕</button>
       </div>
       <div id="create-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: USER NAME -->
+  <div id="user-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="closeModalOnBackdrop(event, 'user-modal')">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-t-2xl sm:rounded-2xl w-full max-w-md p-5 sm:p-6 space-y-4 shadow-2xl">
+      <div class="flex items-start justify-between gap-2">
+        <div class="space-y-1">
+          <h3 id="user-modal-title" class="text-base sm:text-lg font-extrabold">👤 ¿Cómo te llamas?</h3>
+          <p id="user-modal-sub" class="text-xs text-[var(--muted-foreground)]">Pon tu nombre para que aparezca cuando te apuntes a una carrera.</p>
+        </div>
+        <button onclick="dismissUserModal()" class="px-2 py-1 rounded-lg text-sm text-[var(--muted-foreground)] hover:text-[var(--foreground)]">✕</button>
+      </div>
+      <form onsubmit="submitUserModal(event)" class="space-y-3">
+        <input id="f-user-name" type="text" required maxlength="32" autocomplete="name" placeholder="Ej. Iñigo, Maite, Mikel..." class="w-full px-3.5 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#EA580C]" />
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button type="button" onclick="dismissUserModal()" id="user-modal-later" class="px-3.5 py-2 rounded-xl border border-[var(--border)] text-xs font-semibold">Más tarde</button>
+          <button type="submit" id="user-modal-save" class="brand-btn px-4 py-2 rounded-xl text-xs font-bold shadow-sm">Guardar nombre</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -1258,12 +1283,19 @@
     // STATE & THEME
     // =========================================================================
     const STORAGE_KEY = 'goiztiarrak_mlt_prefs_v2';
+    let pendingJoinEventId = null;
+    let pendingJoinReopenModal = false;
+
+    function getActiveUserName() {
+      return (state && state.userName ? state.userName.trim() : '');
+    }
 
     function loadState() {
       const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
       const base = {
         lang: 'es',
         theme: prefersDark ? 'dark' : 'light',
+        userName: '',
         isAdmin: false,
         tab: 'calendar',
         calMode: 'list',
@@ -1282,6 +1314,7 @@
           const parsed = JSON.parse(raw);
           if (parsed.lang === 'es' || parsed.lang === 'eu') base.lang = parsed.lang;
           if (parsed.theme === 'dark' || parsed.theme === 'light') base.theme = parsed.theme;
+          if (typeof parsed.userName === 'string') base.userName = parsed.userName.trim().slice(0, 32);
           if (['calendar', 'news', 'licenses', 'sponsor'].includes(parsed.tab)) base.tab = parsed.tab;
           if (parsed.calMode === 'list' || parsed.calMode === 'month') base.calMode = parsed.calMode;
           if (typeof parsed.calYear === 'number') base.calYear = parsed.calYear;
@@ -1289,11 +1322,12 @@
           if (typeof parsed.selectedDay === 'string') base.selectedDay = parsed.selectedDay;
           if (['all', 'urgent', 'sport', 'club'].includes(parsed.newsFilter)) base.newsFilter = parsed.newsFilter;
 
+          const runnerLabel = base.userName || CURRENT_USER;
           const joinedIds = Array.isArray(parsed.joinedEventIds)
             ? parsed.joinedEventIds
-            : (Array.isArray(parsed.events) ? parsed.events.filter(e => Array.isArray(e.runners) && e.runners.includes(CURRENT_USER)).map(e => e.id) : []);
+            : (Array.isArray(parsed.events) ? parsed.events.filter(e => Array.isArray(e.runners) && e.runners.length > 0).map(e => e.id) : []);
           base.events.forEach(ev => {
-            if (joinedIds.includes(ev.id) && !ev.runners.includes(CURRENT_USER)) ev.runners.push(CURRENT_USER);
+            if (joinedIds.includes(ev.id) && !ev.runners.includes(runnerLabel)) ev.runners.push(runnerLabel);
           });
 
           const likedIds = Array.isArray(parsed.likedNewsIds)
@@ -1311,20 +1345,73 @@
 
     function saveState() {
       try {
+        const me = getActiveUserName() || CURRENT_USER;
         const prefs = {
           lang: state.lang,
           theme: state.theme,
+          userName: state.userName || '',
           tab: state.tab,
           calMode: state.calMode,
           calYear: state.calYear,
           calMonth: state.calMonth,
           selectedDay: state.selectedDay,
           newsFilter: state.newsFilter,
-          joinedEventIds: state.events.filter(e => e.runners.includes(CURRENT_USER)).map(e => e.id),
+          joinedEventIds: state.events.filter(e => e.runners.includes(me)).map(e => e.id),
           likedNewsIds: state.news.filter(n => n.likedByMe).map(n => n.id)
         };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs));
       } catch (e) {}
+    }
+
+    function openUserModal(joinEventId = null, reopenModal = false) {
+      pendingJoinEventId = joinEventId;
+      pendingJoinReopenModal = reopenModal;
+      const isEu = state.lang === 'eu';
+      document.getElementById('user-modal-title').textContent = isEu ? '👤 Nola duzu izena?' : '👤 ¿Cómo te llamas?';
+      document.getElementById('user-modal-sub').textContent = isEu
+        ? 'Jarri zure izena lasterketetan izena ematean agertzeko.'
+        : 'Pon tu nombre para que aparezca cuando te apuntes a una carrera.';
+      document.getElementById('user-modal-later').textContent = isEu ? 'Geroago' : 'Más tarde';
+      document.getElementById('user-modal-save').textContent = isEu ? 'Gorde izena' : 'Guardar nombre';
+      const input = document.getElementById('f-user-name');
+      input.placeholder = isEu ? 'Adib. Iñigo, Maite, Mikel...' : 'Ej. Iñigo, Maite, Mikel...';
+      input.value = state.userName || '';
+      document.getElementById('user-modal').classList.remove('hidden');
+      setTimeout(() => input.focus(), 60);
+    }
+
+    function dismissUserModal() {
+      pendingJoinEventId = null;
+      pendingJoinReopenModal = false;
+      try { sessionStorage.setItem('goiz_user_prompted', '1'); } catch (e) {}
+      closeModal('user-modal');
+    }
+
+    function submitUserModal(e) {
+      e.preventDefault();
+      const input = document.getElementById('f-user-name');
+      const newName = (input.value || '').trim().slice(0, 32);
+      if (!newName) return;
+      const prevName = getActiveUserName() || CURRENT_USER;
+      state.userName = newName;
+      state.events.forEach(ev => {
+        const idx = ev.runners.indexOf(prevName);
+        if (idx >= 0) ev.runners[idx] = newName;
+      });
+      const eventToJoin = pendingJoinEventId;
+      const shouldReopen = pendingJoinReopenModal;
+      pendingJoinEventId = null;
+      pendingJoinReopenModal = false;
+      try { sessionStorage.setItem('goiz_user_prompted', '1'); } catch (e) {}
+      closeModal('user-modal');
+      if (eventToJoin) {
+        const ev = state.events.find(x => x.id === eventToJoin);
+        if (ev && !ev.runners.includes(newName)) ev.runners.push(newName);
+      }
+      saveState();
+      renderAll();
+      if (eventToJoin && shouldReopen) openEventDetail(eventToJoin);
+      showToast(state.lang === 'eu' ? `Ongi etorri, ${newName}!` : `¡Hola, ${newName}!`);
     }
 
     function applyTheme() {
@@ -1431,6 +1518,11 @@
         badge.textContent = pinnedCount;
         badge.classList.toggle('hidden', pinnedCount === 0);
       }
+
+      const userLabel = document.getElementById('user-name-label');
+      if (userLabel) {
+        userLabel.textContent = getActiveUserName() || (state.lang === 'eu' ? 'Sartu' : 'Entrar');
+      }
     }
 
     function toggleNavMenu(e) {
@@ -1524,15 +1616,21 @@
       renderMonthView(getFilteredEvents());
     }
 
-    function toggleJoinEvent(id, e) {
+    function toggleJoinEvent(id, e, reopenModal = false) {
       if (e) e.stopPropagation();
       const ev = state.events.find(x => x.id === id);
       if (!ev) return;
-      const idx = ev.runners.indexOf(CURRENT_USER);
+      const me = getActiveUserName();
+      if (!me) {
+        openUserModal(id, reopenModal);
+        return;
+      }
+      const idx = ev.runners.indexOf(me);
       if (idx >= 0) ev.runners.splice(idx, 1);
-      else ev.runners.push(CURRENT_USER);
+      else ev.runners.push(me);
       saveState();
       renderAll();
+      if (reopenModal) openEventDetail(id);
     }
 
     function deleteEvent(id) {
@@ -1545,10 +1643,11 @@
 
     function getFilteredEvents() {
       const q = (document.getElementById('event-search')?.value || '').trim().toLowerCase();
+      const me = getActiveUserName();
       return state.events
         .filter(ev => {
           if (state.calFilter !== 'all' && ev.category !== state.calFilter) return false;
-          if (state.onlyMine && !ev.runners.includes(CURRENT_USER)) return false;
+          if (state.onlyMine && (!me || !ev.runners.includes(me))) return false;
           if (q) {
             const hay = `${ev.title} ${ev.titleEu || ''} ${ev.modality || ''} ${ev.location || ''} ${ev.desc || ''}`.toLowerCase();
             if (!hay.includes(q)) return false;
@@ -1613,11 +1712,17 @@
     function renderEventCard(ev) {
       const d = parseDate(ev.date);
       const meta = CAT_META[ev.category] || CAT_META.club;
-      const isJoined = ev.runners.includes(CURRENT_USER);
+      const me = getActiveUserName();
+      const isJoined = Boolean(me && ev.runners.includes(me));
       const title = state.lang === 'eu' && ev.titleEu ? ev.titleEu : ev.title;
       const routeChips = Array.isArray(ev.routes) && ev.routes.length
         ? `<div class="flex flex-wrap gap-1 pt-0.5">${ev.routes.slice(0, 2).map(r =>
             `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]">🏔️ ${escapeHtml(r.distance)}${r.elevation ? ' · ' + escapeHtml(r.elevation) : ''}</span>`
+          ).join('')}</div>`
+        : '';
+      const runnerNamesPreview = ev.runners.length
+        ? `<div class="flex flex-wrap items-center gap-1 mt-1">${ev.runners.map(r =>
+            `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#00994C]/15 text-[#00994C]">🏃 ${escapeHtml(r)}</span>`
           ).join('')}</div>`
         : '';
 
@@ -1642,10 +1747,11 @@
           </div>
 
           <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-[var(--border)]">
-            <div class="text-xs text-[var(--muted-foreground)] font-medium">
-              <strong class="text-[var(--foreground)] tabular-nums">${ev.runners.length}</strong> ${t('attendeesLabel')}
+            <div class="text-xs text-[var(--muted-foreground)] font-medium min-w-0">
+              <div><strong class="text-[var(--foreground)] tabular-nums">${ev.runners.length}</strong> ${t('attendeesLabel')}</div>
+              ${runnerNamesPreview}
             </div>
-            <div class="flex items-center gap-1.5">
+            <div class="flex items-center gap-1.5 shrink-0">
               ${state.isAdmin ? `<button onclick="openEditEvent('${ev.id}', event)" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[#EA580C] text-xs font-semibold transition">✏️ ${t('editBtn')}</button>` : ''}
               <button onclick="toggleJoinEvent('${ev.id}', event)" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${
                 isJoined ? 'bg-[#00994C] text-white' : 'brand-btn'
@@ -1699,11 +1805,23 @@
       if (!ev) return;
       const d = parseDate(ev.date);
       const meta = CAT_META[ev.category] || CAT_META.club;
-      const isJoined = ev.runners.includes(CURRENT_USER);
+      const me = getActiveUserName();
+      const isJoined = Boolean(me && ev.runners.includes(me));
       const isEu = state.lang === 'eu';
       const title = isEu && ev.titleEu ? ev.titleEu : ev.title;
       const desc = isEu && ev.descEu ? ev.descEu : ev.desc;
       const regStatus = isEu && ev.regStatusEu ? ev.regStatusEu : ev.regStatus;
+
+      const runnersHtml = ev.runners.length ? `
+        <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-3 space-y-1.5">
+          <div class="text-xs font-bold text-[var(--muted-foreground)]">
+            ${isEu ? 'Izena emanda' : 'Apuntados'} (${ev.runners.length})
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            ${ev.runners.map(r => `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-[#00994C]/15 text-[#00994C]">🏃 ${escapeHtml(r)}</span>`).join('')}
+          </div>
+        </div>
+      ` : '';
 
       const routesHtml = Array.isArray(ev.routes) && ev.routes.length ? `
         <div class="space-y-2">
@@ -1774,6 +1892,7 @@
         ${venueHtml}
         ${routesHtml}
         ${linksHtml}
+        ${runnersHtml}
 
         <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[var(--border)]">
           ${state.isAdmin ? `
@@ -1782,7 +1901,7 @@
               <button onclick="deleteEvent('${ev.id}')" class="px-3 py-2 rounded-lg text-xs font-bold text-[#EF0014] hover:bg-[#EF0014]/10">${t('deleteBtn')}</button>
             </div>
           ` : '<div></div>'}
-          <button onclick="toggleJoinEvent('${ev.id}'); openEventDetail('${ev.id}');" class="px-4 py-2 rounded-lg text-xs font-bold transition ${
+          <button onclick="toggleJoinEvent('${ev.id}', null, true);" class="px-4 py-2 rounded-lg text-xs font-bold transition ${
             isJoined ? 'bg-[#00994C] text-white' : 'brand-btn'
           }">${isJoined ? t('joinedRunner') : t('joinRunner')}</button>
         </div>
@@ -1827,7 +1946,7 @@
       if (!val) return;
       const n = state.news.find(x => x.id === newsId);
       if (!n) return;
-      n.comments.push({ author: state.isAdmin ? t('roleAdmin') : t('roleMember'), text: val, time: state.lang === 'eu' ? 'Oraintxe' : 'Ahora' });
+      n.comments.push({ author: getActiveUserName() || t('roleMember'), text: val, time: state.lang === 'eu' ? 'Oraintxe' : 'Ahora' });
       saveState();
       renderNews();
     }
@@ -2165,6 +2284,13 @@
 
     checkIosInstallHint();
     renderAll();
+    if (!getActiveUserName()) {
+      try {
+        if (!sessionStorage.getItem('goiz_user_prompted')) {
+          setTimeout(() => openUserModal(), 350);
+        }
+      } catch (e) {}
+    }
   </script>
 </body>
 </html>
