@@ -1294,11 +1294,86 @@
     // STATE & THEME
     // =========================================================================
     const STORAGE_KEY = 'goiztiarrak_mlt_prefs_v2';
+    const SIGNUPS_API_URL = 'https://script.google.com/macros/s/AKfycbyhWNjpHPs7iUfalX0cJm0ELfA7eBqlUnkkyp2lKSlnKddHwGiK24FD73LhvecOTZ-eWg/exec';
     let pendingJoinEventId = null;
     let pendingJoinReopenModal = false;
+    let activeDetailEventId = null;
+    let remoteSyncInFlight = false;
 
     function getActiveUserName() {
       return (state && state.userName ? state.userName.trim() : '');
+    }
+
+    function findRunnerIndex(ev, name) {
+      if (!ev || !Array.isArray(ev.runners) || !name) return -1;
+      const needle = name.trim().toLowerCase();
+      return ev.runners.findIndex(r => String(r || '').trim().toLowerCase() === needle);
+    }
+
+    function hasRunner(ev, name) {
+      return findRunnerIndex(ev, name) >= 0;
+    }
+
+    function applyRemoteSignups(signupsMap) {
+      if (!signupsMap || typeof signupsMap !== 'object') return;
+      state.events.forEach(ev => {
+        const list = Array.isArray(signupsMap[ev.id]) ? signupsMap[ev.id] : [];
+        ev.runners = list.map(n => String(n || '').trim()).filter(Boolean);
+      });
+      saveState();
+      renderAll();
+      if (activeDetailEventId) {
+        const modalEl = document.getElementById('event-modal');
+        if (modalEl && !modalEl.classList.contains('hidden')) {
+          openEventDetail(activeDetailEventId);
+        }
+      }
+    }
+
+    async function fetchRemoteSignups() {
+      if (!SIGNUPS_API_URL || remoteSyncInFlight) return;
+      remoteSyncInFlight = true;
+      try {
+        const res = await fetch(`${SIGNUPS_API_URL}?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data && data.ok && data.signups) {
+          applyRemoteSignups(data.signups);
+        }
+      } catch (e) {
+        // Offline or transient error: keep current cached list
+      } finally {
+        remoteSyncInFlight = false;
+      }
+    }
+
+    async function syncSignupRemote(ev, name, action) {
+      if (!SIGNUPS_API_URL || !ev || !name) return false;
+      try {
+        const res = await fetch(SIGNUPS_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            eventId: ev.id,
+            eventTitle: ev.title || ev.id,
+            name: name.trim(),
+            action
+          })
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        if (data && data.ok && data.signups) {
+          applyRemoteSignups(data.signups);
+          return true;
+        }
+        throw new Error((data && data.error) || 'Sync error');
+      } catch (e) {
+        showToast(state.lang === 'eu'
+          ? 'Konexio errorea: saiatu berriro'
+          : 'Sin conexión: no se pudo guardar, inténtalo de nuevo');
+        fetchRemoteSignups();
+        return false;
+      }
     }
 
     function loadState() {
@@ -1401,13 +1476,20 @@
     function submitUserModal(e) {
       e.preventDefault();
       const input = document.getElementById('f-user-name');
-      const newName = (input.value || '').trim().slice(0, 32);
+      const newName = (input.value || '').trim().replace(/\s+/g, ' ').slice(0, 32);
       if (!newName) return;
-      const prevName = getActiveUserName() || CURRENT_USER;
+      const prevRealName = getActiveUserName();
+      const prevName = prevRealName || CURRENT_USER;
+      const renamedEvents = [];
       state.userName = newName;
       state.events.forEach(ev => {
-        const idx = ev.runners.indexOf(prevName);
-        if (idx >= 0) ev.runners[idx] = newName;
+        const idx = findRunnerIndex(ev, prevName);
+        if (idx >= 0) {
+          ev.runners[idx] = newName;
+          if (prevRealName && prevRealName.toLowerCase() !== newName.toLowerCase()) {
+            renamedEvents.push(ev);
+          }
+        }
       });
       const eventToJoin = pendingJoinEventId;
       const shouldReopen = pendingJoinReopenModal;
@@ -1415,14 +1497,28 @@
       pendingJoinReopenModal = false;
       try { sessionStorage.setItem('goiz_user_prompted', '1'); } catch (e) {}
       closeModal('user-modal');
+      let joinedEv = null;
       if (eventToJoin) {
         const ev = state.events.find(x => x.id === eventToJoin);
-        if (ev && !ev.runners.includes(newName)) ev.runners.push(newName);
+        if (ev && !hasRunner(ev, newName)) {
+          ev.runners.push(newName);
+          joinedEv = ev;
+        }
       }
       saveState();
       renderAll();
       if (eventToJoin && shouldReopen) openEventDetail(eventToJoin);
       showToast(state.lang === 'eu' ? `Ongi etorri, ${newName}!` : `¡Hola, ${newName}!`);
+
+      (async () => {
+        for (const ev of renamedEvents) {
+          await syncSignupRemote(ev, prevRealName, 'remove');
+          await syncSignupRemote(ev, newName, 'add');
+        }
+        if (joinedEv) {
+          await syncSignupRemote(joinedEv, newName, 'add');
+        }
+      })();
     }
 
     function applyTheme() {
@@ -1636,12 +1732,14 @@
         openUserModal(id, reopenModal);
         return;
       }
-      const idx = ev.runners.indexOf(me);
+      const idx = findRunnerIndex(ev, me);
+      const action = idx >= 0 ? 'remove' : 'add';
       if (idx >= 0) ev.runners.splice(idx, 1);
       else ev.runners.push(me);
       saveState();
       renderAll();
       if (reopenModal) openEventDetail(id);
+      syncSignupRemote(ev, me, action);
     }
 
     function deleteEvent(id) {
@@ -1658,7 +1756,7 @@
       return state.events
         .filter(ev => {
           if (state.calFilter !== 'all' && ev.category !== state.calFilter) return false;
-          if (state.onlyMine && (!me || !ev.runners.includes(me))) return false;
+          if (state.onlyMine && (!me || !hasRunner(ev, me))) return false;
           if (q) {
             const hay = `${ev.title} ${ev.titleEu || ''} ${ev.modality || ''} ${ev.location || ''} ${ev.desc || ''}`.toLowerCase();
             if (!hay.includes(q)) return false;
@@ -1724,7 +1822,7 @@
       const d = parseDate(ev.date);
       const meta = CAT_META[ev.category] || CAT_META.club;
       const me = getActiveUserName();
-      const isJoined = Boolean(me && ev.runners.includes(me));
+      const isJoined = Boolean(me && hasRunner(ev, me));
       const title = state.lang === 'eu' && ev.titleEu ? ev.titleEu : ev.title;
       const routeChips = Array.isArray(ev.routes) && ev.routes.length
         ? `<div class="flex flex-wrap gap-1 pt-0.5">${ev.routes.slice(0, 2).map(r =>
@@ -1814,10 +1912,11 @@
     function openEventDetail(id) {
       const ev = state.events.find(x => x.id === id);
       if (!ev) return;
+      activeDetailEventId = id;
       const d = parseDate(ev.date);
       const meta = CAT_META[ev.category] || CAT_META.club;
       const me = getActiveUserName();
-      const isJoined = Boolean(me && ev.runners.includes(me));
+      const isJoined = Boolean(me && hasRunner(ev, me));
       const isEu = state.lang === 'eu';
       const title = isEu && ev.titleEu ? ev.titleEu : ev.title;
       const desc = isEu && ev.descEu ? ev.descEu : ev.desc;
@@ -2276,7 +2375,10 @@
     // =========================================================================
     // HELPERS
     // =========================================================================
-    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+      if (id === 'event-modal') activeDetailEventId = null;
+    }
     function closeModalOnBackdrop(e, id) { if (e.target.id === id) closeModal(id); }
     function parseDate(iso) { const [y, m, d] = iso.split('-').map(Number); return { year: y, month: m - 1, day: d }; }
     function fmtEur(n) { return n.toFixed(2).replace('.', ',') + ' €'; }
@@ -2295,6 +2397,13 @@
 
     checkIosInstallHint();
     renderAll();
+    fetchRemoteSignups();
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) fetchRemoteSignups();
+    });
+    setInterval(() => {
+      if (!document.hidden) fetchRemoteSignups();
+    }, 45000);
     if (!getActiveUserName()) {
       try {
         if (!sessionStorage.getItem('goiz_user_prompted')) {
