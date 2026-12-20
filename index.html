@@ -681,6 +681,8 @@
         catCopa: 'Copa Navarra',
         catRanking: 'Ranking',
         catPropio: 'Eventos Propios',
+        catPopular: 'Popular',
+        catAviso: 'Aviso',
         catClub: 'Club',
         newsAll: 'Todos',
         newsUrgent: 'Importante',
@@ -780,6 +782,8 @@
         catCopa: 'Kopa',
         catRanking: 'Rankinga',
         catPropio: 'Gure Probak',
+        catPopular: 'Herrikoia',
+        catAviso: 'Oharra',
         catClub: 'Kluba',
         newsAll: 'Guztiak',
         newsUrgent: 'Garrantzitsua',
@@ -863,7 +867,8 @@
         date: '2026-12-15',
         title: 'Apertura de Licencias Federativas 2027 (FNDME / FEDME)',
         titleEu: '2027ko Federazio Lizentzien Irekiera (MEKNF / FEDME)',
-        category: 'club',
+        category: 'aviso',
+        allowJoin: false,
         location: 'Tramitación a través del club',
         runners: [],
         desc: 'El 15 de diciembre se abre el plazo para tramitar las licencias federativas de la temporada 2027. Puedes consultar las tarifas oficiales AON 2027 en la pestaña "Licencias 2027".',
@@ -922,7 +927,7 @@
         date: '2027-01-17',
         title: 'Araitz-Beteluko XX. Krossa (Cross de Betelu)',
         titleEu: 'Araitz-Beteluko XX. Krossa',
-        category: 'club',
+        category: 'popular',
         modality: 'CROSS',
         location: 'Betelu (Navarra)',
         venue: 'Betelu (Navarra) · Org. Kirol Mankomunitatea & Araxes de Betelu',
@@ -956,7 +961,7 @@
         date: '2027-02-14',
         title: 'Negu Trail 2027 (Berastegi)',
         titleEu: 'Negu Trail 2027 (Berastegi)',
-        category: 'club',
+        category: 'popular',
         modality: 'TRAIL',
         location: 'Berastegi (Gipuzkoa)',
         venue: 'Plaza de Berastegi (Gipuzkoa)',
@@ -988,7 +993,7 @@
         date: '2027-03-14',
         title: 'Cross de Lekunberri',
         titleEu: 'Lekunberriko Krosa',
-        category: 'club',
+        category: 'popular',
         modality: 'CROSS',
         location: 'Lekunberri (Navarra)',
         runners: [],
@@ -1693,9 +1698,15 @@
       cto:     { bg: '#EA580C', text: '#FFFFFF', i18n: 'catCto' },
       copa:    { bg: '#26557D', text: '#FFFFFF', i18n: 'catCopa' },
       ranking: { bg: '#D97706', text: '#FFFFFF', i18n: 'catRanking' },
+      popular: { bg: '#0284C7', text: '#FFFFFF', i18n: 'catPopular' },
       propio:  { bg: '#00994C', text: '#FFFFFF', i18n: 'catPropio' },
+      aviso:   { bg: '#64748B', text: '#FFFFFF', i18n: 'catAviso' },
       club:    { bg: '#475569', text: '#FFFFFF', i18n: 'catClub' }
     };
+
+    function canJoinEvent(ev) {
+      return Boolean(ev && ev.allowJoin !== false && ev.category !== 'aviso');
+    }
 
     function setCalMode(mode) { state.calMode = mode; saveState(); renderCalendar(); }
     function setCalFilter(cat) { state.calFilter = cat; saveState(); renderCalendar(); }
@@ -1726,7 +1737,7 @@
     function toggleJoinEvent(id, e, reopenModal = false) {
       if (e) e.stopPropagation();
       const ev = state.events.find(x => x.id === id);
-      if (!ev) return;
+      if (!ev || !canJoinEvent(ev)) return;
       const me = getActiveUserName();
       if (!me) {
         openUserModal(id, reopenModal);
@@ -1783,12 +1794,15 @@
         { id: 'cto', label: t('catCto') },
         { id: 'copa', label: t('catCopa') },
         { id: 'ranking', label: t('catRanking') },
-        { id: 'propio', label: t('catPropio') },
-        { id: 'club', label: t('catClub') }
+        { id: 'popular', label: t('catPopular') },
+        { id: 'propio', label: t('catPropio'), optional: true },
+        { id: 'club', label: t('catClub'), optional: true },
+        { id: 'aviso', label: t('catAviso'), optional: true }
       ];
       document.getElementById('event-filters').innerHTML = filters.map(f => {
         const active = state.calFilter === f.id;
         const count = f.id === 'all' ? state.events.length : state.events.filter(e => e.category === f.id).length;
+        if (f.optional && count === 0 && !active) return '';
         return `<button onclick="setCalFilter('${f.id}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
           active ? 'tab-active' : 'bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]'
         }">${f.label} <span class="opacity-75">(${count})</span></button>`;
@@ -1821,19 +1835,44 @@
     function renderEventCard(ev) {
       const d = parseDate(ev.date);
       const meta = CAT_META[ev.category] || CAT_META.club;
+      const joinable = canJoinEvent(ev);
       const me = getActiveUserName();
-      const isJoined = Boolean(me && hasRunner(ev, me));
+      const isJoined = Boolean(joinable && me && hasRunner(ev, me));
       const title = state.lang === 'eu' && ev.titleEu ? ev.titleEu : ev.title;
       const routeChips = Array.isArray(ev.routes) && ev.routes.length
         ? `<div class="flex flex-wrap gap-1 pt-0.5">${ev.routes.slice(0, 2).map(r =>
             `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]">🏔️ ${escapeHtml(r.distance)}${r.elevation ? ' · ' + escapeHtml(r.elevation) : ''}</span>`
           ).join('')}</div>`
         : '';
-      const runnerNamesPreview = ev.runners.length
+      const runnerNamesPreview = joinable && ev.runners.length
         ? `<div class="flex flex-wrap items-center gap-1 mt-1">${ev.runners.map(r =>
             `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#00994C]/15 text-[#00994C]">🏃 ${escapeHtml(r)}</span>`
           ).join('')}</div>`
         : '';
+
+      const footerHtml = joinable
+        ? `
+          <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-[var(--border)]">
+            <div class="text-xs text-[var(--muted-foreground)] font-medium min-w-0">
+              <div><strong class="text-[var(--foreground)] tabular-nums">${ev.runners.length}</strong> ${t('attendeesLabel')}</div>
+              ${runnerNamesPreview}
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              ${state.isAdmin ? `<button onclick="openEditEvent('${ev.id}', event)" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[#EA580C] text-xs font-semibold transition">✏️ ${t('editBtn')}</button>` : ''}
+              <button onclick="toggleJoinEvent('${ev.id}', event)" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+                isJoined ? 'bg-[#00994C] text-white' : 'brand-btn'
+              }">${isJoined ? t('joinedRunner') : t('joinRunner')}</button>
+            </div>
+          </div>
+        `
+        : `
+          <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-[var(--border)]">
+            <div class="text-xs text-[var(--muted-foreground)] font-medium">
+              📢 ${state.lang === 'eu' ? 'Informazio oharra' : 'Aviso informativo'}
+            </div>
+            ${state.isAdmin ? `<button onclick="openEditEvent('${ev.id}', event)" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[#EA580C] text-xs font-semibold transition">✏️ ${t('editBtn')}</button>` : ''}
+          </div>
+        `;
 
       return `
         <article onclick="openEventDetail('${ev.id}')" class="bg-[var(--card)] border border-[var(--border)] hover:border-[#EA580C]/60 rounded-xl p-4 flex flex-col justify-between gap-3 cursor-pointer transition shadow-sm">
@@ -1855,18 +1894,7 @@
             </div>
           </div>
 
-          <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-[var(--border)]">
-            <div class="text-xs text-[var(--muted-foreground)] font-medium min-w-0">
-              <div><strong class="text-[var(--foreground)] tabular-nums">${ev.runners.length}</strong> ${t('attendeesLabel')}</div>
-              ${runnerNamesPreview}
-            </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              ${state.isAdmin ? `<button onclick="openEditEvent('${ev.id}', event)" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[#EA580C] text-xs font-semibold transition">✏️ ${t('editBtn')}</button>` : ''}
-              <button onclick="toggleJoinEvent('${ev.id}', event)" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${
-                isJoined ? 'bg-[#00994C] text-white' : 'brand-btn'
-              }">${isJoined ? t('joinedRunner') : t('joinRunner')}</button>
-            </div>
-          </div>
+          ${footerHtml}
         </article>
       `;
     }
@@ -1915,14 +1943,15 @@
       activeDetailEventId = id;
       const d = parseDate(ev.date);
       const meta = CAT_META[ev.category] || CAT_META.club;
+      const joinable = canJoinEvent(ev);
       const me = getActiveUserName();
-      const isJoined = Boolean(me && hasRunner(ev, me));
+      const isJoined = Boolean(joinable && me && hasRunner(ev, me));
       const isEu = state.lang === 'eu';
       const title = isEu && ev.titleEu ? ev.titleEu : ev.title;
       const desc = isEu && ev.descEu ? ev.descEu : ev.desc;
       const regStatus = isEu && ev.regStatusEu ? ev.regStatusEu : ev.regStatus;
 
-      const runnersHtml = ev.runners.length ? `
+      const runnersHtml = joinable && ev.runners.length ? `
         <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-3 space-y-1.5">
           <div class="text-xs font-bold text-[var(--muted-foreground)]">
             ${isEu ? 'Izena emanda' : 'Apuntados'} (${ev.runners.length})
@@ -2004,17 +2033,21 @@
         ${linksHtml}
         ${runnersHtml}
 
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[var(--border)]">
-          ${state.isAdmin ? `
-            <div class="flex items-center gap-1.5">
-              <button onclick="openEditEvent('${ev.id}')" class="px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[#EA580C] text-xs font-bold">✏️ ${t('editBtn')}</button>
-              <button onclick="deleteEvent('${ev.id}')" class="px-3 py-2 rounded-lg text-xs font-bold text-[#EF0014] hover:bg-[#EF0014]/10">${t('deleteBtn')}</button>
-            </div>
-          ` : '<div></div>'}
-          <button onclick="toggleJoinEvent('${ev.id}', null, true);" class="px-4 py-2 rounded-lg text-xs font-bold transition ${
-            isJoined ? 'bg-[#00994C] text-white' : 'brand-btn'
-          }">${isJoined ? t('joinedRunner') : t('joinRunner')}</button>
-        </div>
+        ${joinable || state.isAdmin ? `
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[var(--border)]">
+            ${state.isAdmin ? `
+              <div class="flex items-center gap-1.5">
+                <button onclick="openEditEvent('${ev.id}')" class="px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[#EA580C] text-xs font-bold">✏️ ${t('editBtn')}</button>
+                <button onclick="deleteEvent('${ev.id}')" class="px-3 py-2 rounded-lg text-xs font-bold text-[#EF0014] hover:bg-[#EF0014]/10">${t('deleteBtn')}</button>
+              </div>
+            ` : '<div></div>'}
+            ${joinable ? `
+              <button onclick="toggleJoinEvent('${ev.id}', null, true);" class="px-4 py-2 rounded-lg text-xs font-bold transition ${
+                isJoined ? 'bg-[#00994C] text-white' : 'brand-btn'
+              }">${isJoined ? t('joinedRunner') : t('joinRunner')}</button>
+            ` : ''}
+          </div>
+        ` : ''}
       `;
       document.getElementById('event-modal').classList.remove('hidden');
     }
