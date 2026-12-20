@@ -449,6 +449,12 @@
                   ✉️ <a href="mailto:siniestros.federaciones@aon.es" class="underline hover:text-[var(--foreground)]">siniestros.federaciones@aon.es</a>
                 </div>
               </div>
+
+              <!-- 2026 Claims Notice (Helvetia) -->
+              <div class="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 space-y-1 text-xs">
+                <div class="font-extrabold text-amber-700 dark:text-amber-400" data-i18n="licHelvetiaTitle">⚠️ Siniestros de 2026 (Helvetia) · Hasta el 5 ene</div>
+                <p class="text-[11px] leading-relaxed text-[var(--foreground)]" data-i18n="licHelvetiaBody">Los siniestros ocurridos en 2026 los sigue atendiendo Helvetia. El 5 de enero es el último día para dar parte (en los teléfonos de siempre). Los siniestros abiertos pasan a gestionarse directamente en el centro concertado, ya que Brokers cesa en su actividad.</p>
+              </div>
             </div>
 
             <!-- Official Sponsor Card: AyerdiOreja -->
@@ -718,6 +724,8 @@
         licLinkWeb: 'Web oficial FNDME (nafarmendi.org)',
         licAccTitle: '🚑 Asistencia en accidente 2027 (Allianz · AON)',
         licAccDeadline: 'Plazo máximo para dar parte: 72 horas.',
+        licHelvetiaTitle: '⚠️ Siniestros de 2026 (Helvetia) · Hasta el 5 ene',
+        licHelvetiaBody: 'Los siniestros ocurridos en 2026 los sigue atendiendo Helvetia. El 5 de enero es el último día para dar parte (en los teléfonos de siempre). Los siniestros abiertos pasan a gestionarse directamente en el centro concertado, ya que Brokers cesa en su actividad.',
         sponsorLabel: 'Patrocinador Oficial',
         tabSponsor: 'Patrocinador',
         tabSponsorShort: 'Patrocinador',
@@ -819,6 +827,8 @@
         licLinkWeb: 'MEKNF webgune ofiziala (nafarmendi.org)',
         licAccTitle: '🚑 Istripu-laguntza 2027 (Allianz · AON)',
         licAccDeadline: 'Istripuaren berri emateko epea: 72 ordu.',
+        licHelvetiaTitle: '⚠️ 2026ko istripuak (Helvetia) · Urtarrilak 5 arte',
+        licHelvetiaBody: '2026ko istripuen asistentzia Helvetiak egiten jarraituko du. Urtarrilaren 5a da 2026ko istripuen berri emateko azken eguna (betiko telefonoan). Irekita dauden istripuen kudeaketa ituneko zentroak egingo du, Brokers itxiko baitute.',
         sponsorLabel: 'Babesle Ofiziala',
         tabSponsor: 'Babeslea',
         tabSponsorShort: 'Babeslea',
@@ -895,6 +905,18 @@
         runners: [],
         desc: 'VII edición de la Sansilbestrail Nafarroa Xtrem que cierra el año en Zubiri (Esteribar), con salida y meta junto al Polideportivo Municipal. Dos recorridos: Trail 20K (+1.000 m D+, cortes en km 10 a 2h00 y km 16 a 3h15) y Trail Popular 8K (+300 m D+).',
         descEu: 'Urtea ixten duen VII. Sansilbestrail Nafarroa Xtrem lasterketa Zubirin (Esteribar), irteera eta helmuga Udal Kiroldegian. Bi ibilbide: Trail 20K (+1.000 m D+) eta Trail Herrikoia 8K (+300 m D+).'
+      },
+      {
+        id: 'ev-2027-cierre-siniestros-2026',
+        date: '2027-01-05',
+        title: 'Último día para dar parte de siniestros de 2026 (Helvetia)',
+        titleEu: '2026ko istripuen berri emateko azken eguna (Helvetia)',
+        category: 'aviso',
+        allowJoin: false,
+        location: 'Seguro federativo 2026 · Helvetia',
+        runners: [],
+        desc: 'Aunque en 2027 cambiamos de aseguradora (Allianz · AON), los siniestros ocurridos en 2026 los sigue atendiendo Helvetia. El 5 de enero es el último día para dar parte de siniestros de 2026 en los teléfonos de siempre. Los siniestros que estén abiertos serán atendidos por el centro concertado, ya que Brokers cesa en su actividad.',
+        descEu: '2027an aseguru berria (Allianz · AON) izango badugu ere, 2026ko istripuen asistentzia Helvetiak egiten jarraituko du. Urtarrilaren 5a izango da 2026ko istripuen berri emateko azken eguna, betiko telefonoan. Irekita dauden istripuen kudeaketa ituneko zentroak egingo du, Brokers itxiko baitute.'
       },
       {
         id: 'ev-2027-larra-belagua',
@@ -1238,6 +1260,20 @@
     ];
 
     const DEFAULT_NEWS = [
+      {
+        id: 'n-siniestros-2026',
+        date: '2026-12-20',
+        author: 'FNDME / Goiztiarrak MLT',
+        category: 'urgent',
+        pinned: true,
+        title: 'Siniestros de 2026 (Helvetia): último día para dar parte el 5 de enero',
+        titleEu: '2026ko istripuak (Helvetia): berri emateko azken eguna urtarrilaren 5a',
+        body: 'Como sabéis, en 2027 cambiamos de compañía aseguradora, pero los siniestros de 2026 los sigue atendiendo Helvetia. El día 5 de enero es el último día para poder dar parte de siniestros ocurridos en 2026 y se hará en los teléfonos de siempre. Los siniestros que están abiertos serán atendidos por el centro concertado, ya que Brokers cesa en su actividad.',
+        bodyEu: 'Dakizuenez, 2027an aseguru berria izango dugu, baina 2026ko istripuen asistentzia Helvetiak egingo du. 2026ko istripuen berri emateko azken eguna urtarrilaren 5a izango da eta betiko telefonoan egingo da. Irekita dauden istripuen kudeaketa ituneko zentroak egingo du, Brokers itxiko baitute.',
+        likes: 0,
+        likedByMe: false,
+        comments: []
+      },
       {
         id: 'n-lic-open-2027',
         date: '2026-12-05',
