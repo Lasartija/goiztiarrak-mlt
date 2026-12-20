@@ -1,4 +1,4 @@
-const CACHE_NAME = 'goiztiarrak-mlt-v18';
+const CACHE_NAME = 'goiztiarrak-mlt-v19';
 const ASSETS = [
   './',
   './index.html',
