@@ -185,7 +185,10 @@
             <span id="nav-current-icon" class="leading-none">📅</span>
             <span id="nav-current-label" class="truncate">Calendario</span>
           </span>
-          <span id="nav-menu-chevron" class="text-[var(--muted-foreground)] text-xs transition-transform duration-150">▾</span>
+          <span class="flex items-center gap-2 shrink-0">
+            <span id="nav-pending-dot" class="hidden w-2.5 h-2.5 rounded-full bg-[#EA580C]"></span>
+            <span id="nav-menu-chevron" class="text-[var(--muted-foreground)] text-xs transition-transform duration-150">▾</span>
+          </span>
         </button>
 
         <div id="nav-menu-panel" class="hidden absolute left-0 right-0 mt-2 rounded-2xl border border-[var(--border)] bg-[var(--card)] shadow-xl p-1.5 space-y-1 z-40 fade-in" role="menu">
@@ -198,6 +201,7 @@
           </button>
           <button onclick="selectMenuTab('licenses')" id="tab-licenses" role="menuitem" class="w-full px-3 py-2.5 rounded-xl text-sm font-semibold transition flex items-center justify-between gap-2 text-left">
             <span class="flex items-center gap-2.5"><span>🪪</span><span data-i18n="tabLicenses">Licencias 2027</span></span>
+            <span id="badge-license-pending" class="w-2.5 h-2.5 rounded-full bg-[#EA580C] shrink-0"></span>
           </button>
           <button onclick="selectMenuTab('sponsor')" id="tab-sponsor" role="menuitem" class="w-full px-3 py-2.5 rounded-xl text-sm font-semibold transition flex items-center justify-between gap-2 text-left">
             <span class="flex items-center gap-2.5"><span>🤝</span><span data-i18n="tabSponsor">Patrocinador</span></span>
@@ -395,6 +399,7 @@
 
           <!-- OFFICIAL FNDME LINKS & INSURANCE SIDEBAR -->
           <div class="lg:col-span-4 space-y-4">
+            <div id="lic-federated-box"></div>
             <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
               <h3 class="text-sm sm:text-base font-extrabold" data-i18n="clubCardTitle">Información y Enlaces Oficiales</h3>
               <div class="text-xs text-[var(--muted-foreground)] space-y-2 leading-relaxed">
@@ -873,18 +878,6 @@
 
     const DEFAULT_EVENTS = [
       {
-        id: 'ev-lic-open-2027',
-        date: '2026-12-15',
-        title: 'Apertura de Licencias Federativas 2027 (FNDME / FEDME)',
-        titleEu: '2027ko Federazio Lizentzien Irekiera (MEKNF / FEDME)',
-        category: 'aviso',
-        allowJoin: false,
-        location: 'Tramitación a través del club',
-        runners: [],
-        desc: 'El 15 de diciembre se abre el plazo para tramitar las licencias federativas de la temporada 2027. Puedes consultar las tarifas oficiales AON 2027 en la pestaña "Licencias 2027".',
-        descEu: 'Abenduaren 15ean irekitzen da 2027 denboraldiko federazio lizentziak tramitatzeko epea. AON 2027 tarifa ofizialak "2027 Lizentziak" atalean kontsulta ditzakezu.'
-      },
-      {
         id: 'ev-sansilbestrail-2026',
         date: '2026-12-19',
         title: 'Sansilbestrail NX 2026 (Zubiri)',
@@ -905,18 +898,6 @@
         runners: [],
         desc: 'VII edición de la Sansilbestrail Nafarroa Xtrem que cierra el año en Zubiri (Esteribar), con salida y meta junto al Polideportivo Municipal. Dos recorridos: Trail 20K (+1.000 m D+, cortes en km 10 a 2h00 y km 16 a 3h15) y Trail Popular 8K (+300 m D+).',
         descEu: 'Urtea ixten duen VII. Sansilbestrail Nafarroa Xtrem lasterketa Zubirin (Esteribar), irteera eta helmuga Udal Kiroldegian. Bi ibilbide: Trail 20K (+1.000 m D+) eta Trail Herrikoia 8K (+300 m D+).'
-      },
-      {
-        id: 'ev-2027-cierre-siniestros-2026',
-        date: '2027-01-05',
-        title: 'Último día para dar parte de siniestros de 2026 (Helvetia)',
-        titleEu: '2026ko istripuen berri emateko azken eguna (Helvetia)',
-        category: 'aviso',
-        allowJoin: false,
-        location: 'Seguro federativo 2026 · Helvetia',
-        runners: [],
-        desc: 'Aunque en 2027 cambiamos de aseguradora (Allianz · AON), los siniestros ocurridos en 2026 los sigue atendiendo Helvetia. El 5 de enero es el último día para dar parte de siniestros de 2026 en los teléfonos de siempre. Los siniestros que estén abiertos serán atendidos por el centro concertado, ya que Brokers cesa en su actividad.',
-        descEu: '2027an aseguru berria (Allianz · AON) izango badugu ere, 2026ko istripuen asistentzia Helvetiak egiten jarraituko du. Urtarrilaren 5a izango da 2026ko istripuen berri emateko azken eguna, betiko telefonoan. Irekita dauden istripuen kudeaketa ituneko zentroak egingo du, Brokers itxiko baitute.'
       },
       {
         id: 'ev-2027-larra-belagua',
@@ -1616,6 +1597,7 @@
       {
         id: 'n-siniestros-2026',
         date: '2026-12-20',
+        expiresAfter: '2027-01-05',
         author: 'FNDME / Goiztiarrak MLT',
         category: 'urgent',
         pinned: true,
@@ -1629,14 +1611,15 @@
       },
       {
         id: 'n-lic-open-2027',
-        date: '2026-12-05',
+        date: '2026-12-15',
+        licenseNotice: true,
         author: 'Goiztiarrak MLT',
         category: 'urgent',
         pinned: true,
-        title: 'El 15 de diciembre se abren las Licencias Federativas 2027',
-        titleEu: 'Abenduaren 15ean irekiko dira 2027ko Federazio Lizentziak',
-        body: 'Ya están disponibles las tarifas oficiales AON 2027 (Seguros Allianz) en la pestaña "Licencias 2027" para que puedas calcular tu modalidad (B, C, D o E), tarjeta Navarra o FEDME y suplementos antes de la apertura del 15 de diciembre.',
-        bodyEu: 'Jada eskuragarri daude AON 2027 (Allianz) tarifa ofizialak "2027 Lizentziak" atalean, abenduaren 15eko irekieraren aurretik zure modalitatea (B, C, D edo E), txartela eta gehigarriak kalkulatzeko.',
+        title: 'Licencias Federativas 2027 ya abiertas (FNDME / FEDME)',
+        titleEu: '2027ko Federazio Lizentziak jada zabalik (MEKNF / FEDME)',
+        body: 'Ya está abierto el plazo para tramitar las licencias federativas de 2027. Puedes consultar las tarifas oficiales AON 2027 (Seguros Allianz) y acceder directamente a federarte en la pestaña "Licencias 2027". Si ya te has federado, márcalo abajo para quitar el aviso de pendiente.',
+        bodyEu: 'Jada zabalik dago 2027ko federazio lizentziak tramitatzeko epea. AON 2027 (Allianz) tarifa ofizialak eta federatzeko estekak "2027 Lizentziak" atalean dituzu. Dagoeneko federatu bazara, markatu behean abisua kentzeko.',
         likes: 0,
         likedByMe: false,
         comments: []
@@ -1776,6 +1759,7 @@
         lang: 'es',
         theme: prefersDark ? 'dark' : 'light',
         userName: '',
+        federated2027: false,
         isAdmin: false,
         tab: 'calendar',
         calMode: 'list',
@@ -1795,6 +1779,7 @@
           if (parsed.lang === 'es' || parsed.lang === 'eu') base.lang = parsed.lang;
           if (parsed.theme === 'dark' || parsed.theme === 'light') base.theme = parsed.theme;
           if (typeof parsed.userName === 'string') base.userName = parsed.userName.trim().slice(0, 32);
+          if (typeof parsed.federated2027 === 'boolean') base.federated2027 = parsed.federated2027;
           if (['calendar', 'news', 'licenses', 'sponsor'].includes(parsed.tab)) base.tab = parsed.tab;
           if (parsed.calMode === 'list' || parsed.calMode === 'month') base.calMode = parsed.calMode;
           if (typeof parsed.calYear === 'number') base.calYear = parsed.calYear;
@@ -1823,6 +1808,55 @@
 
     let state = loadState();
 
+    function isNewsPending(n) {
+      if (!n || !n.pinned) return false;
+      if (n.licenseNotice && state.federated2027) return false;
+      if (n.expiresAfter) {
+        const todayIso = new Date().toISOString().slice(0, 10);
+        if (todayIso > n.expiresAfter) return false;
+      }
+      return true;
+    }
+
+    function toggleFederated2027() {
+      state.federated2027 = !state.federated2027;
+      saveState();
+      renderAll();
+      showToast(state.federated2027
+        ? (state.lang === 'eu' ? '✅ 2027ko lizentzia federatuta markatuta' : '✅ Licencia 2027 marcada como federada')
+        : (state.lang === 'eu' ? '🟠 2027ko lizentzia zain jarrita' : '🟠 Licencia 2027 marcada como pendiente'));
+    }
+
+    function renderFederatedStatus() {
+      const box = document.getElementById('lic-federated-box');
+      if (!box) return;
+      const isEu = state.lang === 'eu';
+      if (state.federated2027) {
+        box.innerHTML = `
+          <div class="rounded-xl border border-[#00994C]/40 bg-[#00994C]/10 p-3.5 flex items-center justify-between gap-2">
+            <div class="text-xs font-extrabold text-[#00994C]">
+              ✅ ${isEu ? 'Federatuta zaude (2027)' : 'Ya estás federado/a (2027)'}
+            </div>
+            <button onclick="toggleFederated2027()" class="text-[11px] font-semibold text-[var(--muted-foreground)] hover:text-[var(--foreground)] underline shrink-0">
+              ${isEu ? 'Aldatu' : 'Cambiar'}
+            </button>
+          </div>
+        `;
+      } else {
+        box.innerHTML = `
+          <div class="rounded-xl border border-[#EA580C]/40 bg-[#EA580C]/10 p-3.5 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 text-xs font-extrabold text-[#EA580C]">
+              <span class="w-2.5 h-2.5 rounded-full bg-[#EA580C] shrink-0"></span>
+              <span>${isEu ? '2027ko lizentzia federatzeko zain' : 'Licencia 2027 pendiente'}</span>
+            </div>
+            <button onclick="toggleFederated2027()" class="px-3 py-1.5 rounded-lg bg-[#00994C] text-white text-xs font-bold shadow-sm hover:opacity-95 transition">
+              ✅ ${isEu ? 'Dagoeneko federatu naiz' : 'Ya me he federado'}
+            </button>
+          </div>
+        `;
+      }
+    }
+
     function saveState() {
       try {
         const me = getActiveUserName() || CURRENT_USER;
@@ -1830,6 +1864,7 @@
           lang: state.lang,
           theme: state.theme,
           userName: state.userName || '',
+          federated2027: Boolean(state.federated2027),
           tab: state.tab,
           calMode: state.calMode,
           calYear: state.calYear,
@@ -2013,12 +2048,24 @@
       if (curIcon) curIcon.textContent = curMeta.icon;
       if (curLabel) curLabel.textContent = t(curMeta.key);
 
-      const pinnedCount = state.news.filter(n => n.pinned).length;
+      const pendingNewsCount = state.news.filter(isNewsPending).length;
       const badge = document.getElementById('badge-pinned-count');
       if (badge) {
-        badge.textContent = pinnedCount;
-        badge.classList.toggle('hidden', pinnedCount === 0);
+        badge.textContent = pendingNewsCount;
+        badge.classList.toggle('hidden', pendingNewsCount === 0);
       }
+
+      const licPendingDot = document.getElementById('badge-license-pending');
+      if (licPendingDot) {
+        licPendingDot.classList.toggle('hidden', Boolean(state.federated2027));
+      }
+
+      const navPendingDot = document.getElementById('nav-pending-dot');
+      if (navPendingDot) {
+        navPendingDot.classList.toggle('hidden', pendingNewsCount === 0 && Boolean(state.federated2027));
+      }
+
+      renderFederatedStatus();
 
       const userLabel = document.getElementById('user-name-label');
       if (userLabel) {
@@ -2504,7 +2551,7 @@
           if (q && !`${n.title} ${n.titleEu || ''} ${n.body}`.toLowerCase().includes(q)) return false;
           return true;
         })
-        .sort((a, b) => (b.pinned - a.pinned) || b.date.localeCompare(a.date));
+        .sort((a, b) => (isNewsPending(b) - isNewsPending(a)) || (b.pinned - a.pinned) || b.date.localeCompare(a.date));
 
       const feed = document.getElementById('news-feed');
       if (!list.length) {
@@ -2514,15 +2561,35 @@
 
       feed.innerHTML = list.map(n => {
         const meta = NEWS_META[n.category] || NEWS_META.club;
-        const title = state.lang === 'eu' && n.titleEu ? n.titleEu : n.title;
-        const body = state.lang === 'eu' && n.bodyEu ? n.bodyEu : n.body;
+        const isEu = state.lang === 'eu';
+        const title = isEu && n.titleEu ? n.titleEu : n.title;
+        const body = isEu && n.bodyEu ? n.bodyEu : n.body;
         const d = parseDate(n.date);
+        const pending = isNewsPending(n);
+        const statusBadgeHtml = pending
+          ? `<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-xs font-extrabold bg-[#EA580C]/15 text-[#EA580C] border border-[#EA580C]/30"><span class="w-2 h-2 rounded-full bg-[#EA580C]"></span>${isEu ? 'ZAIN' : 'PENDIENTE'}</span>`
+          : (n.licenseNotice && state.federated2027
+            ? `<span class="px-2 py-0.5 rounded-md text-xs font-extrabold bg-[#00994C]/15 text-[#00994C]">✅ ${isEu ? 'Federatuta 2027' : 'Federado/a 2027'}</span>`
+            : '');
+        const licenseActionHtml = n.licenseNotice
+          ? `<div class="flex flex-wrap items-center gap-2 pt-1">
+              <button onclick="toggleFederated2027()" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+                state.federated2027
+                  ? 'border border-[#00994C]/40 bg-[#00994C]/10 text-[#00994C]'
+                  : 'bg-[#00994C] text-white shadow-sm hover:opacity-95'
+              }">${state.federated2027
+                ? (isEu ? '✅ Dagoeneko federatuta nago (aldatu)' : '✅ Ya me he federado (cambiar)')
+                : (isEu ? '✅ Dagoeneko federatu naiz (2027)' : '✅ Ya me he federado (2027)')
+              }</button>
+              ${!state.federated2027 ? `<button onclick="setTab('licenses')" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[#EA580C] text-xs font-bold transition">🪪 ${t('tabLicenses')} →</button>` : ''}
+            </div>`
+          : '';
 
         return `
           <article class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3 shadow-sm">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex flex-wrap items-center gap-1.5">
-                ${n.pinned ? `<span class="px-2 py-0.5 rounded-md text-xs font-extrabold bg-[#141517] text-white">📌 ${t('pinned')}</span>` : ''}
+                ${statusBadgeHtml}
                 <span class="px-2 py-0.5 rounded-md text-xs font-bold" style="background:${meta.bg}; color:${meta.text}">${t(meta.i18n)}</span>
                 <span class="text-xs text-[var(--muted-foreground)]">${d.day} ${t('monthsShort')[d.month]} ${d.year} · ${escapeHtml(n.author)}</span>
               </div>
@@ -2537,6 +2604,7 @@
 
             <h3 class="text-base sm:text-lg font-extrabold leading-snug">${escapeHtml(title)}</h3>
             <p class="text-xs sm:text-sm leading-relaxed text-[var(--foreground)]/90">${escapeHtml(body)}</p>
+            ${licenseActionHtml}
 
             <div class="pt-3 border-t border-[var(--border)] space-y-3">
               <div class="flex items-center gap-3 text-xs">
