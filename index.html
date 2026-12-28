@@ -206,6 +206,9 @@
           <button onclick="selectMenuTab('sponsor')" id="tab-sponsor" role="menuitem" class="w-full px-3 py-2.5 rounded-xl text-sm font-semibold transition flex items-center justify-between gap-2 text-left">
             <span class="flex items-center gap-2.5"><span>🤝</span><span data-i18n="tabSponsor">Patrocinador</span></span>
           </button>
+          <button onclick="selectMenuTab('proposals')" id="tab-proposals" role="menuitem" class="w-full px-3 py-2.5 rounded-xl text-sm font-semibold transition flex items-center justify-between gap-2 text-left">
+            <span class="flex items-center gap-2.5"><span>💡</span><span data-i18n="tabProposals">Proponer carrera</span></span>
+          </button>
 
           <div class="my-1 border-t border-[var(--border)]"></div>
           <div class="px-3 pt-1 pb-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[var(--muted-foreground)]" data-i18n="menuContact">Contacto y redes</div>
@@ -580,6 +583,72 @@
           </div>
         </div>
       </section>
+
+      <!-- =============================================================== -->
+      <!-- TAB 5: PROPONER CARRERA                                         -->
+      <!-- =============================================================== -->
+      <section id="view-proposals" class="hidden space-y-4 fade-in">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-6 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4 shadow-sm">
+            <div class="space-y-1">
+              <h2 class="text-base sm:text-lg font-extrabold flex items-center gap-2">
+                <span>💡</span>
+                <span data-i18n="propTitle">Proponer una carrera</span>
+              </h2>
+              <p class="text-xs text-[var(--muted-foreground)] leading-relaxed" data-i18n="propSub">
+                ¿Falta alguna prueba en el calendario? Escríbela aquí y, tras revisarla, la añadiremos con su web oficial e inscripción.
+              </p>
+            </div>
+
+            <form id="proposal-form" onsubmit="submitProposal(event)" class="space-y-3 text-xs sm:text-sm">
+              <div class="space-y-1">
+                <label for="p-name" class="block text-xs font-bold" data-i18n="propRaceLabel">Nombre de la carrera *</label>
+                <input id="p-name" type="text" required maxlength="100" placeholder="Ej. Sara Korrika Trail, Gorbeia Suzien..." class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-sm focus:outline-none focus:ring-2 focus:ring-[#EA580C]" />
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="space-y-1">
+                  <label for="p-date" class="block text-xs font-bold" data-i18n="propDateLabel">Fecha (o mes aproximado)</label>
+                  <input id="p-date" type="text" maxlength="40" placeholder="Ej. 28 mar 2027 / Septiembre" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-sm focus:outline-none focus:ring-2 focus:ring-[#EA580C]" />
+                </div>
+                <div class="space-y-1">
+                  <label for="p-location" class="block text-xs font-bold" data-i18n="propLocLabel">Localidad / Zona</label>
+                  <input id="p-location" type="text" maxlength="60" placeholder="Ej. Sara (Iparralde)" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-sm focus:outline-none focus:ring-2 focus:ring-[#EA580C]" />
+                </div>
+              </div>
+
+              <div class="space-y-1">
+                <label for="p-url" class="block text-xs font-bold" data-i18n="propUrlLabel">Enlace web o inscripción (opcional)</label>
+                <input id="p-url" type="url" maxlength="250" placeholder="https://..." class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-sm focus:outline-none focus:ring-2 focus:ring-[#EA580C]" />
+              </div>
+
+              <div class="space-y-1">
+                <label for="p-notes" class="block text-xs font-bold" data-i18n="propNotesLabel">Distancia / comentario (opcional)</label>
+                <textarea id="p-notes" rows="2" maxlength="250" placeholder="Ej. 22 km / +1.000 m, muy buen ambiente..." class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-sm focus:outline-none focus:ring-2 focus:ring-[#EA580C]"></textarea>
+              </div>
+
+              <div class="space-y-1">
+                <label for="p-author" class="block text-xs font-bold" data-i18n="propAuthorLabel">Tu nombre *</label>
+                <input id="p-author" type="text" required maxlength="32" placeholder="Ej. Iñigo, Maite, Mikel..." class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-sm focus:outline-none focus:ring-2 focus:ring-[#EA580C]" />
+              </div>
+
+              <button id="p-submit-btn" type="submit" class="w-full brand-btn px-4 py-2.5 rounded-xl text-sm font-extrabold shadow-sm transition">
+                💡 <span data-i18n="propSubmitBtn">Enviar propuesta</span>
+              </button>
+            </form>
+          </div>
+
+          <div class="lg:col-span-6 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3 shadow-sm">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-sm sm:text-base font-extrabold" data-i18n="propListTitle">Propuestas del club</h3>
+              <button type="button" onclick="fetchRemoteSignups()" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[#EA580C] text-xs font-semibold transition">
+                🔄 <span data-i18n="propRefresh">Actualizar</span>
+              </button>
+            </div>
+            <div id="proposals-list" class="space-y-2.5"></div>
+          </div>
+        </div>
+      </section>
     </main>
   </div>
 
@@ -733,6 +802,18 @@
         licHelvetiaBody: 'Los siniestros ocurridos en 2026 los sigue atendiendo Helvetia. El 5 de enero es el último día para dar parte (en los teléfonos de siempre). Los siniestros abiertos pasan a gestionarse directamente en el centro concertado, ya que Brokers cesa en su actividad.',
         sponsorLabel: 'Patrocinador Oficial',
         tabSponsor: 'Patrocinador',
+        tabProposals: 'Proponer carrera',
+        propTitle: 'Proponer una carrera',
+        propSub: '¿Falta alguna prueba en el calendario? Escríbela aquí y, tras revisarla, la añadiremos con su web oficial e inscripción.',
+        propRaceLabel: 'Nombre de la carrera *',
+        propDateLabel: 'Fecha (o mes aproximado)',
+        propLocLabel: 'Localidad / Zona',
+        propUrlLabel: 'Enlace web o inscripción (opcional)',
+        propNotesLabel: 'Distancia / comentario (opcional)',
+        propAuthorLabel: 'Tu nombre *',
+        propSubmitBtn: 'Enviar propuesta',
+        propListTitle: 'Propuestas del club',
+        propRefresh: 'Actualizar',
         tabSponsorShort: 'Patrocinador',
         sponsorIntro: 'Clínica de fisioterapia deportiva y osteopatía estructural en Lekunberri, especializada en el tratamiento del dolor y la readaptación de deportistas. Equipo con experiencia en el deporte profesional (CA Osasuna, Deportivo Alavés y Girona FC).',
         sponsorCall: 'Llamar',
@@ -836,6 +917,18 @@
         licHelvetiaBody: '2026ko istripuen asistentzia Helvetiak egiten jarraituko du. Urtarrilaren 5a da 2026ko istripuen berri emateko azken eguna (betiko telefonoan). Irekita dauden istripuen kudeaketa ituneko zentroak egingo du, Brokers itxiko baitute.',
         sponsorLabel: 'Babesle Ofiziala',
         tabSponsor: 'Babeslea',
+        tabProposals: 'Lasterketa proposatu',
+        propTitle: 'Lasterketa bat proposatu',
+        propSub: 'Lasterketaren bat falta al da egutegian? Proposatu hemen eta, berrikusi ondoren, webgune ofizialarekin eta izen-ematearekin gehituko dugu.',
+        propRaceLabel: 'Lasterketaren izena *',
+        propDateLabel: 'Data (edo gutxi gorabeherako hilabetea)',
+        propLocLabel: 'Herria / Ingurua',
+        propUrlLabel: 'Webgunea edo izen-emate esteka (aukerakoa)',
+        propNotesLabel: 'Distantzia / iruzkina (aukerakoa)',
+        propAuthorLabel: 'Zure izena *',
+        propSubmitBtn: 'Proposamena bidali',
+        propListTitle: 'Klubeko proposamenak',
+        propRefresh: 'Eguneratu',
         tabSponsorShort: 'Babeslea',
         sponsorIntro: 'Kirol fisioterapia eta osteopatia estrukturaleko klinika Lekunberrin, minaren tratamenduan eta kirolarien berregokitzapenean espezializatua. Goi mailako kirolean eskarmentudun taldea (CA Osasuna, Deportivo Alavés eta Girona FC).',
         sponsorCall: 'Deitu',
@@ -1714,8 +1807,16 @@
         const res = await fetch(`${SIGNUPS_API_URL}?t=${Date.now()}`, { cache: 'no-store' });
         if (!res.ok) return;
         const data = await res.json();
-        if (data && data.ok && data.signups) {
-          applyRemoteSignups(data.signups);
+        if (data && data.ok) {
+          if (Array.isArray(data.proposals)) {
+            state.proposals = data.proposals;
+          }
+          if (data.signups) {
+            applyRemoteSignups(data.signups);
+          } else if (Array.isArray(data.proposals)) {
+            saveState();
+            renderProposals();
+          }
         }
       } catch (e) {
         // Offline or transient error: keep current cached list
@@ -1770,7 +1871,8 @@
         selectedDay: '2027-01-16',
         newsFilter: 'all',
         events: structuredClone(DEFAULT_EVENTS),
-        news: structuredClone(DEFAULT_NEWS)
+        news: structuredClone(DEFAULT_NEWS),
+        proposals: []
       };
       try {
         const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('goiztiarrak_mlt_pwa_v1');
@@ -1780,12 +1882,13 @@
           if (parsed.theme === 'dark' || parsed.theme === 'light') base.theme = parsed.theme;
           if (typeof parsed.userName === 'string') base.userName = parsed.userName.trim().slice(0, 32);
           if (typeof parsed.federated2027 === 'boolean') base.federated2027 = parsed.federated2027;
-          if (['calendar', 'news', 'licenses', 'sponsor'].includes(parsed.tab)) base.tab = parsed.tab;
+          if (['calendar', 'news', 'licenses', 'sponsor', 'proposals'].includes(parsed.tab)) base.tab = parsed.tab;
           if (parsed.calMode === 'list' || parsed.calMode === 'month') base.calMode = parsed.calMode;
           if (typeof parsed.calYear === 'number') base.calYear = parsed.calYear;
           if (typeof parsed.calMonth === 'number') base.calMonth = parsed.calMonth;
           if (typeof parsed.selectedDay === 'string') base.selectedDay = parsed.selectedDay;
           if (['all', 'urgent', 'sport', 'club'].includes(parsed.newsFilter)) base.newsFilter = parsed.newsFilter;
+          if (Array.isArray(parsed.proposals)) base.proposals = parsed.proposals;
 
           const runnerLabel = base.userName || CURRENT_USER;
           const joinedIds = Array.isArray(parsed.joinedEventIds)
@@ -1872,7 +1975,8 @@
           selectedDay: state.selectedDay,
           newsFilter: state.newsFilter,
           joinedEventIds: state.events.filter(e => e.runners.includes(me)).map(e => e.id),
-          likedNewsIds: state.news.filter(n => n.likedByMe).map(n => n.id)
+          likedNewsIds: state.news.filter(n => n.likedByMe).map(n => n.id),
+          proposals: Array.isArray(state.proposals) ? state.proposals.slice(0, 50) : []
         };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs));
       } catch (e) {}
@@ -2023,13 +2127,14 @@
       if (adminMobBtn) adminMobBtn.classList.add('hidden');
 
       const NAV_META = {
-        calendar: { icon: '📅', key: 'tabCalendar' },
-        news:     { icon: '📢', key: 'tabNews' },
-        licenses: { icon: '🪪', key: 'tabLicenses' },
-        sponsor:  { icon: '🤝', key: 'tabSponsor' }
+        calendar:  { icon: '📅', key: 'tabCalendar' },
+        news:      { icon: '📢', key: 'tabNews' },
+        licenses:  { icon: '🪪', key: 'tabLicenses' },
+        sponsor:   { icon: '🤝', key: 'tabSponsor' },
+        proposals: { icon: '💡', key: 'tabProposals' }
       };
 
-      ['calendar', 'news', 'licenses', 'sponsor'].forEach(id => {
+      ['calendar', 'news', 'licenses', 'sponsor', 'proposals'].forEach(id => {
         const btn = document.getElementById('tab-' + id);
         const view = document.getElementById('view-' + id);
         const active = state.tab === id;
@@ -2876,6 +2981,124 @@
       return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
+    function safeHttpUrl(raw) {
+      const s = String(raw || '').trim();
+      if (!s) return '';
+      if (/^https?:\/\//i.test(s)) return s;
+      return '';
+    }
+
+    function renderProposals() {
+      const authorInput = document.getElementById('p-author');
+      if (authorInput && !authorInput.value && getActiveUserName()) {
+        authorInput.value = getActiveUserName();
+      }
+      const listEl = document.getElementById('proposals-list');
+      if (!listEl) return;
+      const isEu = state.lang === 'eu';
+      const items = Array.isArray(state.proposals) ? state.proposals : [];
+      if (!items.length) {
+        listEl.innerHTML = `<div class="rounded-xl border border-dashed border-[var(--border)] p-6 text-center text-xs text-[var(--muted-foreground)]">${
+          isEu ? 'Oraindik ez dago proposamenik. Izan zaitez lehena lasterketa bat proposatzen!' : 'Todavía no hay propuestas. ¡Anímate a proponer la primera carrera!'
+        }</div>`;
+        return;
+      }
+      listEl.innerHTML = items.map(p => {
+        const st = String(p.status || 'pendiente').toLowerCase();
+        const isApproved = st === 'aprobada' || st === 'añadida' || st === 'ok';
+        const statusBadge = isApproved
+          ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-[#00994C]/15 text-[#00994C]">✅ ${isEu ? 'Egutegian gehituta' : 'Añadida al calendario'}</span>`
+          : `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-[#EA580C]/15 text-[#EA580C]">⏳ ${isEu ? 'Berrikusteko zain' : 'Pendiente de revisión'}</span>`;
+        const cleanUrl = safeHttpUrl(p.url);
+        return `
+          <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-3.5 space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="text-sm font-extrabold leading-snug">${escapeHtml(p.raceName || p.race_name || '')}</div>
+              ${statusBadge}
+            </div>
+            <div class="flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-[var(--muted-foreground)]">
+              ${p.raceDate || p.race_date ? `<span>📅 ${escapeHtml(p.raceDate || p.race_date)}</span>` : ''}
+              ${p.location ? `<span>📍 ${escapeHtml(p.location)}</span>` : ''}
+              ${p.proposedBy || p.proposed_by ? `<span>👤 ${escapeHtml(p.proposedBy || p.proposed_by)}</span>` : ''}
+            </div>
+            ${p.notes ? `<p class="text-xs text-[var(--foreground)]/90 leading-relaxed">${escapeHtml(p.notes)}</p>` : ''}
+            ${cleanUrl ? `<div><a href="${escapeHtml(cleanUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-bold text-[#EA580C] hover:underline">🔗 ${isEu ? 'Webgunea / Izen-ematea' : 'Web / Inscripción'} ↗</a></div>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function submitProposal(e) {
+      e.preventDefault();
+      const isEu = state.lang === 'eu';
+      const nameEl = document.getElementById('p-name');
+      const dateEl = document.getElementById('p-date');
+      const locEl = document.getElementById('p-location');
+      const urlEl = document.getElementById('p-url');
+      const notesEl = document.getElementById('p-notes');
+      const authorEl = document.getElementById('p-author');
+      const btn = document.getElementById('p-submit-btn');
+
+      const raceName = (nameEl.value || '').trim().slice(0, 100);
+      const raceDate = (dateEl.value || '').trim().slice(0, 40);
+      const location = (locEl.value || '').trim().slice(0, 60);
+      const url = safeHttpUrl(urlEl.value || '');
+      const notes = (notesEl.value || '').trim().slice(0, 250);
+      const proposedBy = (authorEl.value || '').trim().replace(/\s+/g, ' ').slice(0, 32);
+
+      if (!raceName || !proposedBy) return;
+
+      if (!getActiveUserName()) {
+        state.userName = proposedBy;
+      }
+
+      if (btn) btn.disabled = true;
+      try {
+        const res = await fetch(SIGNUPS_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'propose',
+            raceName,
+            raceDate,
+            location,
+            url,
+            notes,
+            proposedBy
+          })
+        });
+        const data = await res.json();
+        if (data && data.ok && Array.isArray(data.proposals)) {
+          state.proposals = data.proposals;
+          saveState();
+          renderAll();
+          document.getElementById('proposal-form').reset();
+          authorEl.value = state.userName || proposedBy;
+          showToast(isEu ? '✅ Proposamena bidalita! Laster berrikusiko dugu.' : '✅ ¡Propuesta enviada! La revisaremos pronto.');
+          return;
+        }
+        throw new Error((data && data.error) || 'Proposal error');
+      } catch (err) {
+        state.proposals = [{
+          id: 'local-' + Date.now(),
+          raceName,
+          raceDate,
+          location,
+          url,
+          notes,
+          proposedBy,
+          status: 'pendiente'
+        }, ...(Array.isArray(state.proposals) ? state.proposals : [])];
+        saveState();
+        renderAll();
+        document.getElementById('proposal-form').reset();
+        authorEl.value = state.userName || proposedBy;
+        showToast(isEu ? '⚠️ Lokalean gordeta (zerbitzaria eguneratzeko zain)' : '⚠️ Guardada en local (pendiente de activar sincronización)');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
     function renderAll() {
       applyTheme();
       applyStaticI18n();
@@ -2883,6 +3106,7 @@
       renderCalendar();
       renderNews();
       calcLicense();
+      renderProposals();
     }
 
     checkIosInstallHint();
