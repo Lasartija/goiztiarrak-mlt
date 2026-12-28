@@ -207,7 +207,7 @@
             <span class="flex items-center gap-2.5"><span>🤝</span><span data-i18n="tabSponsor">Patrocinador</span></span>
           </button>
           <button onclick="selectMenuTab('proposals')" id="tab-proposals" role="menuitem" class="w-full px-3 py-2.5 rounded-xl text-sm font-semibold transition flex items-center justify-between gap-2 text-left">
-            <span class="flex items-center gap-2.5"><span>💡</span><span data-i18n="tabProposals">Proponer carrera</span></span>
+            <span class="flex items-center gap-2.5"><span>💡</span><span data-i18n="tabProposals">Proponer evento</span></span>
           </button>
 
           <div class="my-1 border-t border-[var(--border)]"></div>
@@ -596,36 +596,43 @@
                 <span data-i18n="propTitle">Proponer una carrera</span>
               </h2>
               <p class="text-xs text-[var(--muted-foreground)] leading-relaxed" data-i18n="propSub">
-                ¿Falta alguna prueba en el calendario? Escríbela aquí y, tras revisarla, la añadiremos con su web oficial e inscripción.
+                Pega simplemente el enlace de la carrera (web o inscripción) y envíalo. Si no tienes enlace, despliega abajo y rellena los datos.
               </p>
             </div>
 
             <form id="proposal-form" onsubmit="submitProposal(event)" class="space-y-3 text-xs sm:text-sm">
               <div class="space-y-1">
-                <label for="p-name" class="block text-xs font-bold" data-i18n="propRaceLabel">Nombre de la carrera *</label>
-                <input id="p-name" type="text" required maxlength="100" placeholder="Ej. Sara Korrika Trail, Gorbeia Suzien..." class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-sm focus:outline-none focus:ring-2 focus:ring-[#EA580C]" />
+                <label for="p-url" class="block text-xs font-bold" data-i18n="propUrlLabel">🔗 Enlace de la prueba (web o inscripción)</label>
+                <input id="p-url" type="text" inputmode="url" maxlength="250" placeholder="https://..." class="w-full px-3 py-2.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-sm focus:outline-none focus:ring-2 focus:ring-[#EA580C]" />
               </div>
 
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div class="space-y-1">
-                  <label for="p-date" class="block text-xs font-bold" data-i18n="propDateLabel">Fecha (o mes aproximado)</label>
-                  <input id="p-date" type="text" maxlength="40" placeholder="Ej. 28 mar 2027 / Septiembre" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-sm focus:outline-none focus:ring-2 focus:ring-[#EA580C]" />
+              <details id="p-manual-details" class="rounded-xl border border-[var(--border)] bg-[var(--background)]/60 p-3">
+                <summary class="cursor-pointer text-xs font-bold text-[var(--muted-foreground)] hover:text-[var(--foreground)] select-none" data-i18n="propManualToggle">
+                  📝 ¿No tienes enlace? Rellena los datos manualmente
+                </summary>
+                <div class="mt-3 space-y-3">
+                  <div class="space-y-1">
+                    <label for="p-name" class="block text-xs font-bold" data-i18n="propRaceLabel">Nombre de la carrera</label>
+                    <input id="p-name" type="text" maxlength="100" placeholder="Ej. Sara Korrika Trail, Gorbeia Suzien..." class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] text-sm focus:outline-none focus:ring-2 focus:ring-[#EA580C]" />
+                  </div>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="space-y-1">
+                      <label for="p-date" class="block text-xs font-bold" data-i18n="propDateLabel">Fecha (o mes aproximado)</label>
+                      <input id="p-date" type="text" maxlength="40" placeholder="Ej. 28 mar 2027 / Septiembre" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] text-sm focus:outline-none focus:ring-2 focus:ring-[#EA580C]" />
+                    </div>
+                    <div class="space-y-1">
+                      <label for="p-location" class="block text-xs font-bold" data-i18n="propLocLabel">Localidad / Zona</label>
+                      <input id="p-location" type="text" maxlength="60" placeholder="Ej. Sara (Iparralde)" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] text-sm focus:outline-none focus:ring-2 focus:ring-[#EA580C]" />
+                    </div>
+                  </div>
+
+                  <div class="space-y-1">
+                    <label for="p-notes" class="block text-xs font-bold" data-i18n="propNotesLabel">Distancia / comentario (opcional)</label>
+                    <textarea id="p-notes" rows="2" maxlength="250" placeholder="Ej. 22 km / +1.000 m, muy buen ambiente..." class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] text-sm focus:outline-none focus:ring-2 focus:ring-[#EA580C]"></textarea>
+                  </div>
                 </div>
-                <div class="space-y-1">
-                  <label for="p-location" class="block text-xs font-bold" data-i18n="propLocLabel">Localidad / Zona</label>
-                  <input id="p-location" type="text" maxlength="60" placeholder="Ej. Sara (Iparralde)" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-sm focus:outline-none focus:ring-2 focus:ring-[#EA580C]" />
-                </div>
-              </div>
-
-              <div class="space-y-1">
-                <label for="p-url" class="block text-xs font-bold" data-i18n="propUrlLabel">Enlace web o inscripción (opcional)</label>
-                <input id="p-url" type="url" maxlength="250" placeholder="https://..." class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-sm focus:outline-none focus:ring-2 focus:ring-[#EA580C]" />
-              </div>
-
-              <div class="space-y-1">
-                <label for="p-notes" class="block text-xs font-bold" data-i18n="propNotesLabel">Distancia / comentario (opcional)</label>
-                <textarea id="p-notes" rows="2" maxlength="250" placeholder="Ej. 22 km / +1.000 m, muy buen ambiente..." class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-sm focus:outline-none focus:ring-2 focus:ring-[#EA580C]"></textarea>
-              </div>
+              </details>
 
               <div class="space-y-1">
                 <label for="p-author" class="block text-xs font-bold" data-i18n="propAuthorLabel">Tu nombre *</label>
@@ -802,13 +809,14 @@
         licHelvetiaBody: 'Los siniestros ocurridos en 2026 los sigue atendiendo Helvetia. El 5 de enero es el último día para dar parte (en los teléfonos de siempre). Los siniestros abiertos pasan a gestionarse directamente en el centro concertado, ya que Brokers cesa en su actividad.',
         sponsorLabel: 'Patrocinador Oficial',
         tabSponsor: 'Patrocinador',
-        tabProposals: 'Proponer carrera',
-        propTitle: 'Proponer una carrera',
-        propSub: '¿Falta alguna prueba en el calendario? Escríbela aquí y, tras revisarla, la añadiremos con su web oficial e inscripción.',
-        propRaceLabel: 'Nombre de la carrera *',
+        tabProposals: 'Proponer evento',
+        propTitle: 'Proponer un evento',
+        propSub: 'Pega simplemente el enlace de la carrera o prueba y envíalo. Si es un evento del club o no tienes enlace, despliega abajo y rellena los datos.',
+        propUrlLabel: '🔗 Enlace de la prueba (web o inscripción)',
+        propManualToggle: '📝 ¿Evento del club o sin enlace? Rellena los datos manualmente',
+        propRaceLabel: 'Nombre de la carrera o evento',
         propDateLabel: 'Fecha (o mes aproximado)',
         propLocLabel: 'Localidad / Zona',
-        propUrlLabel: 'Enlace web o inscripción (opcional)',
         propNotesLabel: 'Distancia / comentario (opcional)',
         propAuthorLabel: 'Tu nombre *',
         propSubmitBtn: 'Enviar propuesta',
@@ -917,13 +925,14 @@
         licHelvetiaBody: '2026ko istripuen asistentzia Helvetiak egiten jarraituko du. Urtarrilaren 5a da 2026ko istripuen berri emateko azken eguna (betiko telefonoan). Irekita dauden istripuen kudeaketa ituneko zentroak egingo du, Brokers itxiko baitute.',
         sponsorLabel: 'Babesle Ofiziala',
         tabSponsor: 'Babeslea',
-        tabProposals: 'Lasterketa proposatu',
-        propTitle: 'Lasterketa bat proposatu',
-        propSub: 'Lasterketaren bat falta al da egutegian? Proposatu hemen eta, berrikusi ondoren, webgune ofizialarekin eta izen-ematearekin gehituko dugu.',
-        propRaceLabel: 'Lasterketaren izena *',
+        tabProposals: 'Ekitaldia proposatu',
+        propTitle: 'Ekitaldi bat proposatu',
+        propSub: 'Itsatsi lasterketaren esteka (webgunea edo izen-ematea) eta bidali. Klubeko ekitaldia bada edo estekarik ez baduzu, zabaldu behekoa eta bete datuak.',
+        propUrlLabel: '🔗 Probaren esteka (webgunea edo izen-ematea)',
+        propManualToggle: '📝 Klubeko ekitaldia edo estekarik ez? Bete datuak eskuz',
+        propRaceLabel: 'Lasterketaren edo ekitaldiaren izena',
         propDateLabel: 'Data (edo gutxi gorabeherako hilabetea)',
         propLocLabel: 'Herria / Ingurua',
-        propUrlLabel: 'Webgunea edo izen-emate esteka (aukerakoa)',
         propNotesLabel: 'Distantzia / iruzkina (aukerakoa)',
         propAuthorLabel: 'Zure izena *',
         propSubmitBtn: 'Proposamena bidali',
@@ -3054,6 +3063,28 @@
       }).join('');
     }
 
+    function normalizeProposalUrl(raw) {
+      const s = String(raw || '').trim();
+      if (!s) return '';
+      if (/^https?:\/\//i.test(s)) return s;
+      if (/^[a-z0-9.-]+\.[a-z]{2,}(\/|$)/i.test(s)) return 'https://' + s;
+      return '';
+    }
+
+    function titleFromUrl(url) {
+      try {
+        const u = new URL(url);
+        const parts = u.pathname.split('/').filter(Boolean);
+        const last = parts.reverse().find(p => p.length > 3 && !/^(es|eu|en|fr|event|evento|site|carreras|inscripciones)$/i.test(p));
+        if (last) {
+          return decodeURIComponent(last).replace(/[-_]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase()).slice(0, 50);
+        }
+        return u.hostname.replace(/^www\./, '').slice(0, 50);
+      } catch (e) {
+        return url.slice(0, 50);
+      }
+    }
+
     async function submitProposal(e) {
       e.preventDefault();
       const isEu = state.lang === 'eu';
@@ -3063,16 +3094,26 @@
       const urlEl = document.getElementById('p-url');
       const notesEl = document.getElementById('p-notes');
       const authorEl = document.getElementById('p-author');
+      const detailsEl = document.getElementById('p-manual-details');
       const btn = document.getElementById('p-submit-btn');
 
-      const raceName = (nameEl.value || '').trim().slice(0, 100);
+      const rawName = (nameEl.value || '').trim().slice(0, 100);
       const raceDate = (dateEl.value || '').trim().slice(0, 40);
       const location = (locEl.value || '').trim().slice(0, 60);
-      const url = safeHttpUrl(urlEl.value || '');
+      const url = normalizeProposalUrl(urlEl.value || '');
       const notes = (notesEl.value || '').trim().slice(0, 250);
       const proposedBy = (authorEl.value || '').trim().replace(/\s+/g, ' ').slice(0, 32);
 
-      if (!raceName || !proposedBy) return;
+      if (!proposedBy) return;
+      if (!url && !rawName) {
+        if (detailsEl) detailsEl.open = true;
+        showToast(isEu
+          ? 'Itsatsi esteka edo idatzi ekitaldiaren izena'
+          : 'Pega el enlace o escribe el nombre del evento');
+        return;
+      }
+
+      const raceName = rawName || titleFromUrl(url);
 
       if (!getActiveUserName()) {
         state.userName = proposedBy;
@@ -3080,7 +3121,7 @@
 
       if (btn) btn.disabled = true;
       const propEventId = ('prop:' + raceName.slice(0, 50) + (raceDate ? ' · ' + raceDate.slice(0, 22) : '')).slice(0, 80);
-      const propDetails = [location, url, notes].filter(Boolean).join(' | ').slice(0, 120) || raceName;
+      const propDetails = [url, location, notes].filter(Boolean).join(' | ').slice(0, 120) || raceName;
       try {
         const res = await fetch(SIGNUPS_API_URL, {
           method: 'POST',
@@ -3096,6 +3137,7 @@
         if (data && data.ok && data.signups) {
           applyRemoteSignups(data.signups);
           document.getElementById('proposal-form').reset();
+          if (detailsEl) detailsEl.open = false;
           authorEl.value = state.userName || proposedBy;
           showToast(isEu ? '✅ Proposamena bidalita! Laster berrikusiko dugu.' : '✅ ¡Propuesta enviada! La revisaremos pronto.');
           return;
