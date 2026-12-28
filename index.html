@@ -1784,12 +1784,39 @@
       return findRunnerIndex(ev, name) >= 0;
     }
 
+    function extractProposalsFromSignups(signupsMap) {
+      if (!signupsMap || typeof signupsMap !== 'object') return [];
+      const list = [];
+      Object.keys(signupsMap).forEach(k => {
+        if (!k.startsWith('prop:')) return;
+        const raw = k.slice(5).trim();
+        const parts = raw.split(' · ');
+        const raceName = (parts[0] || '').trim();
+        const raceDate = (parts[1] || '').trim();
+        const proposers = Array.isArray(signupsMap[k]) ? signupsMap[k].filter(Boolean) : [];
+        if (!raceName || !proposers.length) return;
+        list.push({
+          id: k,
+          raceName,
+          raceDate,
+          proposedBy: proposers.join(', '),
+          votes: proposers.length,
+          status: 'pendiente'
+        });
+      });
+      return list.reverse();
+    }
+
     function applyRemoteSignups(signupsMap) {
       if (!signupsMap || typeof signupsMap !== 'object') return;
       state.events.forEach(ev => {
         const list = Array.isArray(signupsMap[ev.id]) ? signupsMap[ev.id] : [];
         ev.runners = list.map(n => String(n || '').trim()).filter(Boolean);
       });
+      const fromSignups = extractProposalsFromSignups(signupsMap);
+      if (fromSignups.length || !Array.isArray(state.proposals) || state.proposals.every(p => String(p.id || '').startsWith('prop:'))) {
+        state.proposals = fromSignups;
+      }
       saveState();
       renderAll();
       if (activeDetailEventId) {
@@ -1808,12 +1835,11 @@
         if (!res.ok) return;
         const data = await res.json();
         if (data && data.ok) {
-          if (Array.isArray(data.proposals)) {
-            state.proposals = data.proposals;
-          }
           if (data.signups) {
             applyRemoteSignups(data.signups);
-          } else if (Array.isArray(data.proposals)) {
+          }
+          if (Array.isArray(data.proposals) && data.proposals.length) {
+            state.proposals = data.proposals;
             saveState();
             renderProposals();
           }
@@ -3053,25 +3079,22 @@
       }
 
       if (btn) btn.disabled = true;
+      const propEventId = ('prop:' + raceName.slice(0, 50) + (raceDate ? ' · ' + raceDate.slice(0, 22) : '')).slice(0, 80);
+      const propDetails = [location, url, notes].filter(Boolean).join(' | ').slice(0, 120) || raceName;
       try {
         const res = await fetch(SIGNUPS_API_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({
-            action: 'propose',
-            raceName,
-            raceDate,
-            location,
-            url,
-            notes,
-            proposedBy
+            action: 'add',
+            eventId: propEventId,
+            eventTitle: propDetails,
+            name: proposedBy
           })
         });
         const data = await res.json();
-        if (data && data.ok && Array.isArray(data.proposals)) {
-          state.proposals = data.proposals;
-          saveState();
-          renderAll();
+        if (data && data.ok && data.signups) {
+          applyRemoteSignups(data.signups);
           document.getElementById('proposal-form').reset();
           authorEl.value = state.userName || proposedBy;
           showToast(isEu ? '✅ Proposamena bidalita! Laster berrikusiko dugu.' : '✅ ¡Propuesta enviada! La revisaremos pronto.');
@@ -3079,21 +3102,7 @@
         }
         throw new Error((data && data.error) || 'Proposal error');
       } catch (err) {
-        state.proposals = [{
-          id: 'local-' + Date.now(),
-          raceName,
-          raceDate,
-          location,
-          url,
-          notes,
-          proposedBy,
-          status: 'pendiente'
-        }, ...(Array.isArray(state.proposals) ? state.proposals : [])];
-        saveState();
-        renderAll();
-        document.getElementById('proposal-form').reset();
-        authorEl.value = state.userName || proposedBy;
-        showToast(isEu ? '⚠️ Lokalean gordeta (zerbitzaria eguneratzeko zain)' : '⚠️ Guardada en local (pendiente de activar sincronización)');
+        showToast(isEu ? 'Konexio errorea: saiatu berriro' : 'Sin conexión: no se pudo enviar, inténtalo de nuevo');
       } finally {
         if (btn) btn.disabled = false;
       }
